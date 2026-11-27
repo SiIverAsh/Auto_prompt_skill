@@ -1,51 +1,10 @@
 # Prompt Architect
 
+**简体中文** | [English](README.en.md)
+
 **Prompt Architect** 是一个基于开放 [Agent Skills](https://agentskills.io) 规范的提示词架构技能（当前版本 `v1.2.0`），用于将模糊、口语化、零散的需求转化为**目标明确、上下文充分、约束清晰、可客观验收**的结构化提示词。
 
 项目完全 **Agent 原生**，技能本体由纯 Markdown 构成，无需服务端、API Key 或额外模型调用框架，可跨 GitHub Copilot、Claude Code、Cursor、Codex、Gemini CLI、Windsurf、Trae 等主流 AI Agent 复用。
-
-```mermaid
-flowchart TB
-  subgraph L1["① 只读感知与澄清"]
-    direction LR
-    In(["💬 模糊需求 / 原稿"]) ==> Ctx["🔎 路由 + 只读上下文<br/>档案 · 知识库 · 代码 · 🛡️防注入"]
-    Ctx ==> Gap{"🧩 12 维缺口分析"}
-    Gap -->|"有 ❓ 且可交互"| Ask["🗳️ 选项式澄清<br/>≤5 题 · 带推荐项"]
-    Ask -. "合并回答" .-> Gap
-  end
-
-  subgraph L2["② 模板组装与质量闸门"]
-    direction LR
-    Build["🏗️ 模板组装<br/>12 类任务 · 6 类执行者"] ==> Gate{"🧪 质量闸门<br/>8 维 ≥4 · 0 ERROR"}
-    Gate -. "不达标自修 ≤2 轮" .-> Build
-  end
-
-  subgraph L3["③ 交付控制塔 · ⛔ 确认前绝不改代码"]
-    direction LR
-    Out(["✨ 结构化交付<br/>完整 / 轻量外壳"]) ==> Run(["🚀 直接执行"])
-    Out --> Save[("💾 保存历史<br/>& 沉淀档案")]
-    Out --> Edit(["🔧 调整 / 改写"])
-  end
-
-  Gap ==>|"无 ❓ / 快速写假设"| Build
-  Gate ==>|"通过 / 标风险"| Out
-
-  classDef user fill:#EEF2FF,stroke:#4F46E5,stroke-width:2px,color:#1E1B4B
-  classDef core fill:#F5F3FF,stroke:#7C3AED,stroke-width:1.5px,color:#2E1065
-  classDef gate fill:#FFFBEB,stroke:#D97706,stroke-width:2px,color:#78350F
-  classDef ok fill:#ECFDF5,stroke:#059669,stroke-width:2px,color:#064E3B
-  classDef store fill:#ECFEFF,stroke:#0891B2,stroke-width:1.5px,color:#164E63
-
-  class In,Ask,Edit user
-  class Ctx,Build core
-  class Gap,Gate gate
-  class Out,Run ok
-  class Save store
-
-  style L1 fill:#FAFAFF,stroke:#A5B4FC,stroke-width:1.5px,color:#312E81
-  style L2 fill:#FBF8FF,stroke:#C4B5FD,stroke-width:1.5px,color:#4C1D95
-  style L3 fill:#F2FDF8,stroke:#6EE7B7,stroke-width:1.5px,color:#065F46
-```
 
 ---
 
@@ -138,7 +97,8 @@ node install.mjs --uninstall                  # 卸载技能（保留个人档�
 
 ```text
 Auto_prompt_skill/
-├── README.md                                  # 项目主文档
+├── README.md                                  # 项目主文档（简体中文）
+├── README.en.md                               # 项目主文档（English）
 ├── install.mjs                                # 跨平台 Node.js 安装器（Windows / macOS / Linux）
 ├── install.sh                                 # Bash 安装器（macOS / Linux / WSL）
 ├── .github/
