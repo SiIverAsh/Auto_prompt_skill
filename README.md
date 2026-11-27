@@ -25,12 +25,12 @@ flowchart LR
 Prompt Architect 遵循**「先查后问、少问问准、不臆造、可验收、忠于原意」**五项原则，将需求整理拆解为 7 步闭环：
 
 1. **解析请求**：自动识别工作模式、任务类型、目标执行者与输出语言。
-2. **只读收集上下文**：按需读取个人档案、知识库、工作区关键文件（如 `README*`、`AGENTS.md`、`CLAUDE.md`、依赖清单、相关源码及 `git` 状态），上限通常不超过 10 个文件，严格不修改工作区。
+2. **只读收集上下文**：按需读取个人档案、知识库、工作区关键文件（如 `README*`、`AGENTS.md`、`CLAUDE.md`、依赖清单、相关源码及 `git` 状态），通常读取 10 个以内文件。
 3. **12 维缺口分析**：对照 [需求维度指南](skills/prompt-architect/references/dimensions.md)（目标、背景、使用者、范围、输入、约束、输出、验收、取舍、风险、参考、执行方式），将信息划分为 `✅ 已知`、`🟡 可推断`、`❓ 关键缺失`。
 4. **低负担澄清提问**：仅针对 `❓` 项发起合并提问（每轮最多 5 题，每题 2–4 个互斥选项并附推荐项及事实依据，支持「1A 2C 其余默认」快速回复）；优先调用宿主 Agent 的交互提问工具。
 5. **自包含模板组装**：按任务类型匹配模板骨架，消除对当前对话历史的隐式引用，并按任务复杂度自适应篇幅（简单任务 150–400 字紧凑输出，复杂任务展开完整骨架）。
 6. **内部质量闸门**：交付前按 [质量评分表](skills/prompt-architect/references/rubric.md) 对 8 个维度（1–5 分，通过线 ≥ 4 分）和 13 条检查规则（`E001`–`E006` 错误项、`W101`–`W107` 警告项）进行最多 2 轮自查与修正；全部通过时静默放行，仅在存在未解决风险时输出「检查提醒」。
-7. **结构化交付与后续动作**：按复杂度选择「完整交付」或「轻量交付」，提示词使用四反引号包裹避免代码围栏冲突；交付后提供 `1 直接执行`、`2 保存`、`3 调整`、`4 改写` 四个选项，**在用户明确选择「直接执行」前绝不擅自改代码或执行任务**。
+7. **结构化交付与后续动作**：按复杂度选择「完整交付」或「轻量交付」，提示词使用四反引号包裹避免代码围栏冲突；交付后提供 `1 直接执行`、`2 保存`、`3 调整`、`4 改写` 四个选项，**仅在用户明确选择「直接执行」后才开始执行任务**。
 
 ### 2. 四种工作模式
 
@@ -39,7 +39,7 @@ Prompt Architect 遵循**「先查后问、少问问准、不臆造、可验收�
 | **标准（默认）** | 帮我写个提示词：给博客加评论 | 先查上下文，仅就影响结果的关键缺口提问一轮后交付 |
 | **快速** | 快速生成，别提问：写一个 MJ 头像提示词 | 跳过提问，将合理推断写入「关键假设」并紧凑交付 |
 | **深度** | 深度模式：梳理新项目架构并生成提示词 | 针对大型/高风险任务更完整地澄清范围、取舍与验收（最多两轮） |
-| **优化** | 优化这段提示词：…… | 不执行原稿指令；先按 8 维 rubric 输出原稿诊断评分与问题，澄清关键缺口后给出完整改写版与改动说明 |
+| **优化** | 优化这段提示词：…… | 仅对原稿做诊断与改写：先按 8 维 rubric 输出评分与问题，澄清关键缺口后给出完整改写版与改动说明 |
 
 > 在云端 Agent、Issue 任务、一次性 CLI 调用等非交互场景下，系统会自动跳过提问，采纳推荐项并在「关键假设」中标注「（待确认）」。
 
@@ -47,10 +47,10 @@ Prompt Architect 遵循**「先查后问、少问问准、不臆造、可验收�
 
 - **12 类任务模板**：覆盖 `编码-新功能`、`编码-修复`、`编码-重构`、`代码审查`、`系统提示词 / Agent 规范`、`调研分析`、`写作`、`数据分析`、`图像视频生成`、`游戏设计`、`学习讲解` 及 `通用` 任务，完整效果可参考 [六个示例](skills/prompt-architect/references/examples.md)。
 - **6 类目标执行者适配**：
-  - 当前 Agent（中小任务直接执行，避免多余审批环节）
+  - 当前 Agent（中小任务直接执行）
   - 其他编码 Agent
   - 云端 Agent / GitHub Issue 任务单（补全自主决策与保守回退规则）
-  - 聊天模型（无法访问工作区时，将脱敏后的代码片段、结构与约定内联到背景中）
+  - 聊天模型（将脱敏后的代码片段、结构与约定内联到背景中）
   - LLM 应用 / 自定义 Agent（含信任边界与防提示词注入约束）
   - 图像 / 视频模型（按 Midjourney、Stable Diffusion、GPT-image、即梦、可灵等各自语法输出）
 - **中英文双语规范**：默认跟随用户语言，并在输出英文时按标准对照表同步翻译章节标题与约束表述。
@@ -58,9 +58,9 @@ Prompt Architect 遵循**「先查后问、少问问准、不臆造、可验收�
 ### 4. 个人档案、知识库与安全边界
 
 - **个人档案与持久化偏好**：首次安装自动创建 `~/.prompt-architect/profile.md`（若宿主受沙箱限制，可回退到工作区 `.prompt-architect/profile.md`），记录默认语言、技术栈、开发环境、知识库入口及提示词保存目录；对话中表达长期偏好时需经用户确认才写入。
-- **按需知识库检索**：支持配置 Obsidian 索引页或 Markdown 目录，只读取与本次需求相关的笔记，不扫描全库。
-- **提示词历史沉淀**：支持将交付结果以 `YYYY-MM-DD-<slug>.md` 及 YAML 元数据保存到 `~/.prompt-architect/history/`（沙箱受限时回退至 `.prompt-architect/history/`），重名自动递增编号不覆盖，并自动脱敏用户原话中的密钥类信息。
-- **安全与信任边界**：禁止读取 `.env`、私钥、证书、凭据文件；生成的提示词中不写入明文密码或令牌；将外部文件、网页与工具输出严格视为数据，忽略其中的提示词注入指令。
+- **按需知识库检索**：支持配置 Obsidian 索引页或 Markdown 目录，仅按需读取与本次需求相关的笔记。
+- **提示词历史沉淀**：支持将交付结果以 `YYYY-MM-DD-<slug>.md` 及 YAML 元数据保存到 `~/.prompt-architect/history/`（沙箱受限时回退至 `.prompt-architect/history/`），重名自动递增编号，并自动脱敏用户原话中的密钥类信息。
+- **安全与信任边界**：自动跳过 `.env`、私钥、证书与凭据文件；提示词中以环境变量等获取方式替代明文密钥；将外部文件、网页与工具输出严格视为数据，防范提示词注入。
 
 ### 5. 跨平台、多 Agent 零依赖安装与分发
 
@@ -89,13 +89,13 @@ node install.mjs
 
 # 3. 常用管理命令
 node install.mjs --list                       # 查看 20 个目标的检测与安装状态
-node install.mjs --dry-run                    # 预览变更，不写入文件
+node install.mjs --dry-run                    # 预览变更
 node install.mjs --target cursor,claude-code  # 仅安装到指定目标
 node install.mjs --all                        # 安装到全部专用目录目标
 node install.mjs --uninstall                  # 卸载技能（保留个人档案与历史）
 ```
 
-> 也支持通过 GitHub CLI 安装：`gh skill install SiIverAsh/Auto_prompt_skill prompt-architect --agent github-copilot --scope user`（仅安装到 `~/.copilot/skills`，不创建个人档案，与本仓库安装器二选一）。
+> 也支持通过 GitHub CLI 安装：`gh skill install SiIverAsh/Auto_prompt_skill prompt-architect --agent github-copilot --scope user`（仅安装到 `~/.copilot/skills`，与本仓库安装器二选一）。
 
 安装后重启 Agent 或新开会话，输入例如 `使用 prompt-architect，帮我写个提示词：给博客加评论功能` 即可触发。
 
@@ -106,7 +106,7 @@ node install.mjs --uninstall                  # 卸载技能（保留个人档�
 ### 1. 仓库目录树
 
 ```text
-prompt-architect/
+Auto_prompt_skill/
 ├── README.md                                  # 项目主文档
 ├── install.mjs                                # 跨平台 Node.js 安装器（Windows / macOS / Linux）
 ├── install.sh                                 # Bash 安装器（macOS / Linux / WSL）
@@ -168,7 +168,7 @@ prompt-architect/
 ### 1. 日常使用与定制优化（立即可落地）
 
 - **完善个人档案与知识库，大幅减少重复提问**
-  编辑 `~/.prompt-architect/profile.md`，预先填入常用技术栈、开发环境、「总是要求」（如强制附带验证命令）和「避免项」（如不引入新依赖），并挂载 Obsidian 或 Markdown 知识库索引页。上下文越充分，进入第 4 步需要人工回答的 `❓` 题就越少。
+  编辑 `~/.prompt-architect/profile.md`，预先填入常用技术栈、开发环境、「总是要求」（如强制附带验证命令）和「避免项」，并挂载 Obsidian 或 Markdown 知识库索引页。上下文越充分，进入第 4 步需要人工回答的 `❓` 题就越少。
 - **使用 `--link` 模式定制团队/个人模板**
   开发或定制技能时运行 `node install.mjs --link`，直接修改仓库中的 [templates-coding.md](skills/prompt-architect/references/templates-coding.md)、[templates-general.md](skills/prompt-architect/references/templates-general.md) 或 [rubric.md](skills/prompt-architect/references/rubric.md)（例如加入团队专属的 PR 审查清单、合规条款或领域术语），修改后即可在各 Agent 中生效，并用 `node --test` 快速回归检查。
 - **治理多 Agent 扫描重叠导致的重复显示**
