@@ -27,12 +27,15 @@ test('skill metadata meets the portable Agent Skills constraints', () => {
   assert.match(description, /系统提示词/);
   const version = /^  version:\s*"([^"]+)"$/m.exec(match[1])?.[1];
   assert.match(version || '', /^\d+\.\d+\.\d+$/);
+  assert.match(read(join(root, 'README.md')), new RegExp(`\`v${version.replaceAll('.', '\\.')}\``));
+  assert.match(read(join(root, 'README.en.md')), new RegExp(`\`v${version.replaceAll('.', '\\.')}\``));
+  assert.match(match[2], /index\.md/);
   assert.ok(match[2].split('\n').length < 500);
 });
 
 test('all relative documentation links resolve', () => {
   const files = [
-    join(root, 'README.md'), join(skill, 'SKILL.md'),
+    join(root, 'README.md'), join(root, 'README.en.md'), join(skill, 'SKILL.md'),
     ...readdirSync(join(skill, 'references')).filter(f => f.endsWith('.md')).map(f => join(skill, 'references', f)),
     join(skill, 'assets', 'profile.template.md'),
   ];
@@ -45,12 +48,70 @@ test('all relative documentation links resolve', () => {
   }
 });
 
+test('template catalogs have synced section indexes, balanced fences and required headings', () => {
+  const specs = [
+    {
+      file: 'templates-coding.md',
+      blockCount: 9,
+      unstructuredIndex: -1,
+      requiredHeadings: [
+        '编码-新功能', '编码-修复', '编码-重构', '性能优化',
+        '前端 UI / 交互改版', '架构设计 / 技术方案（PRD / RFC）',
+        '构建 Agent / 智能体工作流', '数据采集 / 批处理流水线', '代码审查',
+      ],
+    },
+    {
+      file: 'templates-general.md',
+      blockCount: 10,
+      unstructuredIndex: 7, // 图像 / 视频生成
+      requiredHeadings: [
+        '通用', '系统提示词 / Agent 规范', '结构化抽取 / 分类打标',
+        '调研分析', '写作', '汇报总结 / 复盘沉淀',
+        '数据分析', '图像 / 视频生成', '游戏设计 / 玩法原型', '学习讲解',
+      ],
+    },
+  ];
+
+  for (const spec of specs) {
+    const text = read(join(skill, 'references', spec.file));
+    const headings = [...text.matchAll(/^## ([^\r\n]+)$/gm)].map(m => m[1].trim());
+    for (const expected of spec.requiredHeadings) {
+      assert.ok(headings.includes(expected), `${spec.file}: missing heading "## ${expected}"`);
+    }
+    const indexLine = /^\*\*目录速查\*\*[\s\S]*?\r?\n([^\r\n]+)$/m.exec(text)?.[1] || '';
+    const indexed = [...indexLine.matchAll(/`([^`]+)`/g)].map(m => m[1]);
+    assert.ok(indexed.length >= spec.requiredHeadings.length, `${spec.file}: incomplete section index`);
+    for (const item of indexed) {
+      assert.ok(headings.includes(item), `${spec.file}: index item "${item}" has no matching ## heading`);
+    }
+    const blocks = [...text.matchAll(/^````markdown\r?\n([\s\S]*?)^````\s*$/gm)].map(m => m[1]);
+    assert.equal(blocks.length, spec.blockCount, `${spec.file}: unexpected template block count`);
+    blocks.forEach((body, idx) => {
+      assert.equal((body.match(/^```[^\r\n]*$/gm) || []).length % 2, 0, `${spec.file} block #${idx + 1}: unbalanced inner fence`);
+      if (idx === spec.unstructuredIndex) return;
+      assert.match(body, /^## 目标$/m, `${spec.file} block #${idx + 1}: missing ## 目标`);
+      assert.match(body, /^## 验收标准$/m, `${spec.file} block #${idx + 1}: missing ## 验收标准`);
+      const criteria = body.split(/^## 验收标准\r?\n/m)[1].split(/^## /m)[0];
+      assert.ok(criteria.match(/^- \[ \]/gm)?.length >= 2, `${spec.file} block #${idx + 1}: needs >= 2 acceptance checkboxes`);
+    });
+  }
+});
+
 test('prompt examples have balanced fences and structured acceptance criteria', () => {
   const examples = read(join(skill, 'references', 'examples.md'));
   assert.doesNotMatch(examples, /\*\*质量自评\*\*/);
   assert.match(examples, /中文.*轻量交付|轻量交付.*中文/);
+  assert.match(examples, /构建 Agent/);
+  const headings = [...examples.matchAll(/^## ([^\r\n]+)$/gm)].map(m => m[1].trim());
+  const indexLine = /^\*\*目录速查\*\*：([^\r\n]+)$/m.exec(examples)?.[1] || '';
+  const indexed = [...indexLine.matchAll(/`([^`]+)`/g)].map(m => m[1]);
+  assert.equal(indexed.length, 7);
+  for (const item of indexed) {
+    const prefix = item.split('：')[0];
+    assert.ok(headings.some(h => h.startsWith(prefix)), `examples.md: missing heading for ${item}`);
+  }
   const blocks = [...examples.matchAll(/^````(markdown|text)\r?\n([\s\S]*?)^````\s*$/gm)];
-  assert.equal(blocks.length, 6);
+  assert.equal(blocks.length, 7);
   let chineseCount = 0;
   let englishCount = 0;
   for (const [, kind, body] of blocks) {

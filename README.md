@@ -2,11 +2,11 @@
 
 **简体中文** | [English](README.en.md)
 
-**Prompt Architect** 是一个帮 AI 听懂你真实想法的开源技能（`v1.2.0`）。
+**Prompt Architect** 是一个帮 AI 听懂你真实想法的开源技能（`v1.3.0`）。
 
 平时跟 AI 对话，我们经常只有个模糊念头，比如：
 
-> 「给我的博客加个评论功能」 / 「弹反手感不好，帮我改一下」
+> 「给我的博客加个评论功能」 / 「我想做一个自动排查 Issue 的 Agent」 / 「弹反手感不好，帮我改一下」
 
 直接把这种话丢给 AI，它往往会瞎猜一通、改出一堆你不想要的东西。装上 **Prompt Architect** 后，AI 会先帮你把需求理清楚——**自己先查项目代码，只问几个最关键的选择题，然后生成一份目标清楚、边界明确、能直接验收的高质量提示词**。
 
@@ -20,8 +20,8 @@
 
 你只需要用大白话说出想法，Prompt Architect 会按下面 4 步帮你把关：
 
-1. **先看现场，少问废话**
-   它会自动看一眼你的项目文件（如 `README`、依赖配置、相关源码）和你的个人习惯。能从项目里查到的，绝不拿来烦你；同时自动跳过 `.env`、密码和私钥，不碰敏感文件。
+1. **先看现场，少问废话，还省上下文**
+   它会自动看一眼你的项目文件（如 `README`、依赖配置、相关源码）和你的个人习惯；遇到大项目和长文件，会先搜索定位再按行号分段精读，不乱吞整个仓库的 Token。能自己查到的绝不烦你，同时自动跳过 `.env`、密码和私钥。
 2. **只问最关键的几道选择题**
    遇到查不到、但又会影响结果的细节，它会把问题合成一轮，**最多出 5 道选择题**，每道题都帮你标好推荐选项和理由。你回一句「`1A 2默认`」就行，不用费劲打字。
 3. **自动套模板 + 内部自查**
@@ -46,11 +46,11 @@
 
 ### 3. 能写哪些类型的提示词？
 
-不止能写代码，一共内置了 **12 类常见场景**（具体成稿效果可以看 [六个完整示例](skills/prompt-architect/references/examples.md)）：
+不止能写普通功能代码，一共内置了 **19 类常见场景**（具体成稿效果可以看 [七个完整示例](skills/prompt-architect/references/examples.md)）：
 
-- **写代码**：开发新功能、修 Bug、代码重构、代码审查、写给云端 Agent / GitHub Issue 的任务单
-- **写 AI 规则**：系统提示词（System Prompt）、自定义 Agent 角色与边界规范
-- **通用与创作**：技术调研、写文章 / 邮件、数据分析、画图 / 视频生成（适配 Midjourney、Stable Diffusion、GPT-image、即梦、可灵等）、游戏玩法设计、学习讲解
+- **研发与工程**：开发新功能、修 Bug、代码重构、性能优化、前端 UI / 交互改版、架构设计 / 技术方案（PRD / RFC）、数据采集与批处理流水线、代码审查、写给云端 Agent / GitHub Issue 的任务单
+- **构建 AI 与规则**：从零构建 Agent / 智能体工作流（工具权限边界、记忆策略与安全护栏）、系统提示词（System Prompt）、结构化信息抽取与分类打标
+- **通用与创作**：技术调研、写文章 / 邮件、汇报总结与知识库复盘沉淀、数据分析、画图 / 视频生成（适配 Midjourney、Stable Diffusion、GPT-image、即梦、可灵等）、游戏玩法设计、学习讲解
 
 无论是给**当前正在用的 AI 工具**，还是复制去发给**看不到你代码的网页聊天机器人**（如 ChatGPT / Claude 网页版），它都会按对方能看懂的方式来写，中英文都支持。
 
@@ -58,7 +58,7 @@
 
 - **个人档案（`~/.prompt-architect/profile.md`）**：首次安装会自动生成。你可以把常用语言（如 TypeScript / Unity）、开发环境、固定要求（比如「每次写完代码都要带测试命令」）写进去，以后就不用反复交代。
 - **挂载笔记库**：如果你用 Obsidian 或本地 Markdown 记笔记，可以把索引路径填进档案里，它只会在需要时翻看相关笔记，不会乱扫整个文件夹。
-- **保存历史**：选「保存」后会自动存到 `~/.prompt-architect/history/`（如果工具限制访问用户主目录，会自动存到当前项目的 `.prompt-architect/` 下），还会帮你把原话里的敏感信息打码。
+- **保存历史与自动索引**：选「保存」后会自动存到 `~/.prompt-architect/history/`（如果工具限制访问用户主目录，会自动存到当前项目的 `.prompt-architect/` 下），自动维护 `history/index.md` 目录索引方便以后检索复用，还会帮你把原话里的敏感信息打码。
 
 ### 5. 一键安装到 20 种主流 AI 工具
 
@@ -118,14 +118,14 @@ Auto_prompt_skill/
 │       ├── SKILL.md                           # 总指挥手册：定义 AI 怎么想、怎么问、怎么交稿
 │       ├── assets/
 │       │   └── profile.template.md            # 个人档案的空白模板
-│       └── references/                        # AI 按需查阅的 5 本参考手册
+│       └── references/                        # AI 按需分段查阅的 5 本参考手册
 │           ├── dimensions.md                  # 提问指南：要查哪 12 个方面、怎么出选择题
-│           ├── templates-coding.md            # 写代码专用的 4 套模板 + 云端任务单
-│           ├── templates-general.md           # 非代码场景的 8 套模板（写作、画图、调研等）
+│           ├── templates-coding.md            # 研发与工程的 9 套模板（含构建 Agent、PRD、UI、批处理等）+ 云端任务单
+│           ├── templates-general.md           # 通用与 AI 内容的 10 套模板（含信息抽取、汇报复盘、写作、画图等）
 │           ├── rubric.md                      # 质量检查表：8 项打分标准 + 常见雷区清单
-│           └── examples.md                    # 6 个不同场景的满分参考样例
+│           └── examples.md                    # 7 个不同场景的满分参考样例
 └── tests/
-    ├── skill.test.mjs                         # 检查文档格式、链接和示例有没有写坏
+    ├── skill.test.mjs                         # 检查文档格式、链接、版本同步、模板和示例完整性
     └── install.test.mjs                       # 模拟各种边界情况，测试两个安装脚本稳不稳
 ```
 
@@ -133,12 +133,12 @@ Auto_prompt_skill/
 
 | 文件 | 一句话说明 |
 |---|---|
-| [SKILL.md](skills/prompt-architect/SKILL.md) | 技能的「大脑」，规定了完整的 7 步流程、安全底线和交付格式 |
-| [dimensions.md](skills/prompt-architect/references/dimensions.md) | 教 AI 该从哪 12 个维度挑刺、哪些问题值得问、哪些别瞎问 |
-| [templates-coding.md](skills/prompt-architect/references/templates-coding.md) | 新功能、修 Bug、重构、代码审查和 Issue 任务单的现成骨架 |
-| [templates-general.md](skills/prompt-architect/references/templates-general.md) | 系统提示词、调研、写作、数据分析、画图视频、游戏设计和学习的骨架 |
+| [SKILL.md](skills/prompt-architect/SKILL.md) | 技能的「大脑」，规定了完整的 7 步流程、大仓库省 Token 策略、安全底线和交付格式 |
+| [dimensions.md](skills/prompt-architect/references/dimensions.md) | 教 AI 该从哪 12 个维度挑刺、19 类任务各自最常漏什么、怎么出选择题 |
+| [templates-coding.md](skills/prompt-architect/references/templates-coding.md) | 新功能、修 Bug、重构、性能优化、前端 UI 改版、架构 PRD、构建 Agent、数据批处理、代码审查和 Issue 任务单骨架 |
+| [templates-general.md](skills/prompt-architect/references/templates-general.md) | 系统提示词、结构化抽取与分类、调研、写作、汇报复盘、数据分析、画图视频、游戏设计和学习的骨架 |
 | [rubric.md](skills/prompt-architect/references/rubric.md) | 交稿前的质检标准：8 项打分（每项至少 4/5 分）+ 13 条雷区排查（空话、占位符、泄露密码等） |
-| [examples.md](skills/prompt-architect/references/examples.md) | 6 个从头到尾的示范案例（含中英文、简单/复杂、写代码/画图/改旧提示词） |
+| [examples.md](skills/prompt-architect/references/examples.md) | 7 个从头到尾的示范案例（含中英文、简单/复杂、构建 Agent、写代码、画图、改旧提示词） |
 | [profile.template.md](skills/prompt-architect/assets/profile.template.md) | 首次安装时复制到你电脑 `~/.prompt-architect/profile.md` 的初始档案 |
 | [install.mjs](install.mjs) / [install.sh](install.sh) | 一键安装、更新、卸载与防重复清理脚本 |
 | [skill.test.mjs](tests/skill.test.mjs) / [install.test.mjs](tests/install.test.mjs) | 自动化测试，保证改文档和改脚本时不会把链接、格式或安装逻辑改坏 |
@@ -176,7 +176,7 @@ flowchart LR
 ~/.<agent>/skills/prompt-architect/       # 独立目录工具的技能位置（如 ~/.claude/skills/）
 ~/.prompt-architect/
 ├── profile.md                            # 你的个人偏好档案
-└── history/                              # 保存下来的历史提示词
+└── history/                              # 保存下来的历史提示词与自动维护的 index.md 目录
 <你的项目>/.prompt-architect/             # 当工具没权限读用户主目录时的自动备用位置
 ```
 
@@ -197,24 +197,20 @@ flowchart LR
 
 ### 2. 如果你想「一起改进这个项目」（后续升级方向）
 
-从当前代码看，这个项目还有 6 个很值得继续打磨的方向：
+从当前代码看，这个项目还有 4 个很值得继续打磨的方向：
 
 1. **给质量检查配一个真正的自动检查脚本**
    现在交稿前的质检全靠 AI 自己对照 [rubric.md](skills/prompt-architect/references/rubric.md) 自查，遇到弱一点的模型还是可能看漏占位符、没闭合的代码块或敏感信息。可以补一个零依赖的 Node.js 检查脚本，用确定性的规则把关，比光靠 AI 自查稳得多。
 2. **把两个安装脚本里的工具清单合到一份文件里**
    目前 [install.mjs](install.mjs) 和 [install.sh](install.sh) 里各写了一遍 20 个 AI 工具的目录配置，以后新增工具很容易改了这边忘那边。把清单抽成一份公共配置文件，再在测试里核对两边的输出是否一致，维护起来会轻松很多。
 3. **准备一套「真题考卷」，实测不同模型的效果**
-   现在的 [skill.test.mjs](tests/skill.test.mjs) 只检查文档格式和链接有没有写坏，还没测 AI 实际用起来听不听话。可以整理二三十道典型测试题（比如：会不会乱改代码、遇到恶意提示词会不会上当、简单任务会不会啰嗦），定期拿主流模型跑一遍打分，用真实表现指导提示词迭代。
-4. **帮大项目省点上下文（Token）**
-   目前 5 份参考手册加起来超过 850 行，大仓库读文件也只有「不超过 10 个」的软限制。后续可以细化读取顺序（先看目录结构和配置，再只读相关函数片段）并进一步拆分长示例，让小窗口模型也能跑得又快又省。
-5. **给历史提示词加个目录索引，方便翻旧账**
-   现在保存下来的提示词都是一个个单独文件，攒多了不好找。如果在保存时顺手维护一个 `index.md` 目录（记下日期、类型和关键词），以后遇到类似需求，AI 就能直接翻你以前写过的好提示词来参考。
-6. **支持「装到单个项目里」和 `npx` 一键安装**
+   现在的 [skill.test.mjs](tests/skill.test.mjs) 主要检查文档格式、链接和模板完整性，还没测 AI 实际用起来听不听话。可以整理二三十道典型测试题（比如：会不会乱改代码、遇到恶意提示词会不会上当、简单任务会不会啰嗦），定期拿主流模型跑一遍打分，用真实表现指导提示词迭代。
+4. **支持「装到单个项目里」和 `npx` 一键安装**
    现在只能装到个人电脑目录里，而且得先克隆整个仓库。以后可以加上 `--scope project` 参数，方便团队把定制好的提示词规范放进项目仓库大家共用；再发个 npm 包支持 `npx` 一行命令安装，上手门槛会更低。
 
 ### 改完怎么验证？
 
-改过文档、模板或安装脚本后，在仓库根目录跑一行命令就能跑完全部 31 项测试（需要 Node.js 18+，不用 `npm install`）：
+改过文档、模板或安装脚本后，在仓库根目录跑一行命令就能执行全部内置自动化测试（需要 Node.js 18+，不用 `npm install`）：
 
 ```bash
 node --test

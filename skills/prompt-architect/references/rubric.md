@@ -49,6 +49,9 @@
 | 边界情况 | `Edge Cases` | 验收标准 | `Acceptance Criteria` |
 | 执行方式 | `Execution` | 假设 | `Assumptions` |
 | 角色与边界 | `Role & Boundaries` | 异常与拒答策略 | `Fallbacks & Refusals` |
+| 不变量 | `Invariants` | 备选方案对比 | `Options & Trade-offs` |
+| 编排架构 | `Architecture & Orchestration` | 工具与权限边界 | `Tools & Permissions` |
+| 停止条件与安全护栏 | `Stop Conditions & Guardrails` | 断点续跑与增量落盘 | `Checkpointing & Incremental Output` |
 
 ## 常见反模式与修正
 

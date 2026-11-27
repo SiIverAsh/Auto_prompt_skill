@@ -2,11 +2,11 @@
 
 [简体中文](README.md) | **English**
 
-**Prompt Architect** is an open-source skill (`v1.2.0`) that helps AI understand what you actually want.
+**Prompt Architect** is an open-source skill (`v1.3.0`) that helps AI understand what you actually want.
 
 When talking to AI, we usually start with a rough idea, like:
 
-> "Add comments to my blog" / "The parry feels clunky, help me improve it"
+> "Add comments to my blog" / "Build an agent that triages bug issues" / "The parry feels clunky, help me improve it"
 
 If you hand a vague request straight to an AI, it often guesses wrong and changes things you never asked for. With **Prompt Architect**, the AI helps you think things through first—**it reads your project files, asks only a few quick multiple-choice questions, and hands you a clear, well-scoped prompt with concrete checks**.
 
@@ -20,8 +20,8 @@ The skill is just plain Markdown—**no server, no extra API key, and no vendor 
 
 Just describe your idea in plain words. Prompt Architect handles the rest in 4 simple steps:
 
-1. **Checks Your Project First, Asks Less**
-   It takes a quick read-only look at your repo files (like `README`, dependency manifests, and relevant code) plus your personal preferences. Anything it can find on its own, it won't bother asking you—and it automatically skips `.env`, passwords, and private keys.
+1. **Checks Your Project First, Asks Less, Saves Context**
+   It takes a selective read-only look at your repo files (like `README`, dependency manifests, and relevant code) plus your personal preferences. On large repos, it searches first and reads targeted line ranges instead of swallowing whole files—and automatically skips `.env`, passwords, and private keys.
 2. **Asks Only What Matters (Quick Multiple-Choice)**
    For missing details that actually change the outcome, it bundles **at most 5 multiple-choice questions** in one go, each with a recommended option and a short reason. You can reply with shorthand like `1A 2 default`.
 3. **Builds from Proven Templates + Self-Checks**
@@ -46,11 +46,11 @@ Just describe your idea in plain words. Prompt Architect handles the rest in 4 s
 
 ### 3. What Kinds of Prompts Can It Write?
 
-Far more than just coding—it includes **12 built-in task types** (see [6 full examples](skills/prompt-architect/references/examples.md)):
+Far more than basic coding—it includes **19 built-in task types** (see [7 full examples](skills/prompt-architect/references/examples.md)):
 
-- **Coding**: New features, bug fixes, refactoring, code reviews, and GitHub Issue / cloud-agent task briefs
-- **AI Instructions**: System prompts and custom agent role/boundary specs
-- **Everyday & Creative**: Research, writing & emails, data analysis, image/video generation (Midjourney, Stable Diffusion, GPT-image, Jimeng, Kling, etc.), game mechanics design, and study guides
+- **Engineering & Architecture**: New features, bug fixes, refactoring, performance optimization, frontend UI / interaction redesigns, architecture / technical specs (PRD / RFC), data collection & batch pipelines, code reviews, and GitHub Issue / cloud-agent task briefs
+- **Building AI & Rules**: End-to-end Agent / multi-agent workflows (tool permissions, memory strategy, and loop guardrails), system prompts, and structured information extraction / classification
+- **Everyday & Creative**: Research, writing & emails, executive status reports & retrospectives, data analysis, image/video generation (Midjourney, Stable Diffusion, GPT-image, Jimeng, Kling, etc.), game mechanics design, and study guides
 
 Whether the prompt is for **your current coding agent** or for a **web chat model that can't see your files** (like ChatGPT or Claude web), it formats the context accordingly—in English or Chinese.
 
@@ -58,7 +58,7 @@ Whether the prompt is for **your current coding agent** or for a **web chat mode
 
 - **Personal Profile (`~/.prompt-architect/profile.md`)**: Created automatically on first install. Jot down your usual tech stack, OS/IDE, and standing rules (like "always include test commands") so you never have to repeat yourself.
 - **Note / Vault Lookup**: If you keep notes in Obsidian or a local Markdown folder, point your profile to the index page. It only reads notes relevant to your current task—never scanning your whole vault.
-- **Prompt Archive**: Choosing `Save` stores prompts cleanly under `~/.prompt-architect/history/` (or `<workspace>/.prompt-architect/` if your tool restricts home-directory access) and automatically masks secrets in saved requests.
+- **Prompt Archive & Auto-Index**: Choosing `Save` stores prompts cleanly under `~/.prompt-architect/history/` (or `<workspace>/.prompt-architect/` if your tool restricts home-directory access), automatically maintains a searchable `history/index.md` catalog for reuse, and masks secrets in saved requests.
 
 ### 5. One-Command Install Across 20 AI Tools
 
@@ -118,14 +118,14 @@ Auto_prompt_skill/
 │       ├── SKILL.md                           # The brain: tells the AI how to check, ask, and deliver
 │       ├── assets/
 │       │   └── profile.template.md            # Blank starter template for your personal profile
-│       └── references/                        # 5 reference guides loaded on demand
-│           ├── dimensions.md                  # Questioning guide: 12 checkpoints & multiple-choice style
-│           ├── templates-coding.md            # 4 coding templates + cloud-agent / Issue variant
-│           ├── templates-general.md           # 8 non-coding templates (writing, images, research, etc.)
+│       └── references/                        # 5 reference guides loaded selectively by section
+│           ├── dimensions.md                  # Questioning guide: 12 checkpoints & 19 task checklists
+│           ├── templates-coding.md            # 9 engineering templates (Agent, PRD, UI, Perf, Batch, etc.) + Issue variant
+│           ├── templates-general.md           # 10 general/AI templates (extraction, retro, writing, images, etc.)
 │           ├── rubric.md                      # Quality checklist: 8-item scorecard + common pitfalls
-│           └── examples.md                    # 6 end-to-end sample walkthroughs
+│           └── examples.md                    # 7 end-to-end sample walkthroughs
 └── tests/
-    ├── skill.test.mjs                         # Checks skill metadata, broken links & example formatting
+    ├── skill.test.mjs                         # Checks skill metadata, links, version sync, templates & examples
     └── install.test.mjs                       # Tests both installers across edge cases
 ```
 
@@ -133,12 +133,12 @@ Auto_prompt_skill/
 
 | File | In Plain English |
 |---|---|
-| [SKILL.md](skills/prompt-architect/SKILL.md) | The skill's "brain": defines the 7-step flow, safety guardrails, and output format |
-| [dimensions.md](skills/prompt-architect/references/dimensions.md) | Teaches the AI which 12 areas to check, what's worth asking, and what not to bother you with |
-| [templates-coding.md](skills/prompt-architect/references/templates-coding.md) | Ready-made outlines for features, bug fixes, refactors, code reviews, and GitHub Issues |
-| [templates-general.md](skills/prompt-architect/references/templates-general.md) | Outlines for system prompts, research, writing, data analysis, images/video, games, and learning |
+| [SKILL.md](skills/prompt-architect/SKILL.md) | The skill's "brain": defines the 7-step flow, large-repo token efficiency, safety guardrails, and output format |
+| [dimensions.md](skills/prompt-architect/references/dimensions.md) | Teaches the AI which 12 areas to check across all 19 task types, what's worth asking, and what to skip |
+| [templates-coding.md](skills/prompt-architect/references/templates-coding.md) | Ready-made outlines for features, bug fixes, refactors, perf tuning, UI redesigns, PRDs/RFCs, building Agents, batch pipelines, code reviews, and GitHub Issues |
+| [templates-general.md](skills/prompt-architect/references/templates-general.md) | Outlines for system prompts, structured extraction/classification, research, writing, status reports/retros, data analysis, images/video, games, and learning |
 | [rubric.md](skills/prompt-architect/references/rubric.md) | Pre-delivery quality check: 8 scores (minimum 4/5 each) + 13 checks for vagueness, placeholders, and secrets |
-| [examples.md](skills/prompt-architect/references/examples.md) | 6 full worked examples (Chinese & English, simple & complex, coding, images, and prompt rewrites) |
+| [examples.md](skills/prompt-architect/references/examples.md) | 7 full worked examples (Chinese & English, simple & complex, building Agents, coding, images, and prompt rewrites) |
 | [profile.template.md](skills/prompt-architect/assets/profile.template.md) | Starter file copied to `~/.prompt-architect/profile.md` on your first install |
 | [install.mjs](install.mjs) / [install.sh](install.sh) | One-command install, update, uninstall, and duplicate-cleanup scripts |
 | [skill.test.mjs](tests/skill.test.mjs) / [install.test.mjs](tests/install.test.mjs) | Automated tests that keep links, metadata, and installer behavior rock-solid |
@@ -176,7 +176,7 @@ Your local folders at a glance (uninstalling never deletes your profile or saved
 ~/.<agent>/skills/prompt-architect/       # Dedicated tool folder (e.g. ~/.claude/skills/)
 ~/.prompt-architect/
 ├── profile.md                            # Your personal preferences
-└── history/                              # Your saved prompt library
+└── history/                              # Saved prompt library + auto-maintained index.md catalog
 <your-project>/.prompt-architect/         # Automatic fallback if your tool blocks home-dir access
 ```
 
@@ -197,24 +197,20 @@ Your local folders at a glance (uninstalling never deletes your profile or saved
 
 ### 2. Improving the Project Itself (Ideas for Contributors)
 
-Looking at the current codebase, here are 6 high-impact ways to make the project even better:
+Looking at the current codebase, here are 4 high-impact ways to make the project even better:
 
 1. **Add a Real Automated Prompt Linter Script**
    Right now, pre-delivery checks rely on the AI grading its own work against [rubric.md](skills/prompt-architect/references/rubric.md), so weaker models can still miss placeholders, unclosed code blocks, or secrets. Adding a small, zero-dependency Node.js linter script makes those checks 100% deterministic.
 2. **Share One Target List Between Both Installers**
    [install.mjs](install.mjs) and [install.sh](install.sh) each maintain their own hardcoded list of 20 AI tools, which makes it easy for the two scripts to drift apart when adding new tools. Moving the list into one shared config file—and testing that both scripts match—makes maintenance much safer.
 3. **Build a Real-World AI Test Suite (Evals)**
-   [skill.test.mjs](tests/skill.test.mjs) checks links and formatting, but doesn't test how well real models follow the rules. A set of 20–30 realistic test cases (e.g., does it refrain from editing code before approval? does it resist prompt injection in Optimize Mode?) would let us measure and improve real behavior across models.
-4. **Keep Context Lean on Large Repos**
-   The 5 reference files add up to 850+ lines, and workspace reading only has a soft ~10-file limit. Adding clearer reading priority (project overview first, then targeted code snippets) and loading long examples only when needed will save tokens and help smaller-context models perform better.
-5. **Make Saved Prompt History Searchable**
-   Saved prompts currently sit as flat files in `~/.prompt-architect/history/`. Auto-updating a simple `index.md` on save (with date, type, and keywords) would make it easy for both you and your AI to reuse winning past prompts.
-6. **Support Project-Level Installs & `npx`**
+   [skill.test.mjs](tests/skill.test.mjs) checks links, templates, and formatting, but doesn't test how well real models follow the rules. A set of 20–30 realistic test cases (e.g., does it refrain from editing code before approval? does it resist prompt injection in Optimize Mode?) would let us measure and improve real behavior across models.
+4. **Support Project-Level Installs & `npx`**
    Today's installers only write to user-level folders and require cloning the whole repo first. Adding a `--scope project` flag would let teams share customized prompt standards inside a repo, and publishing an npm package would enable one-line `npx` installs.
 
 ### Verifying Your Changes
 
-After editing docs, templates, or installers, run all 31 built-in tests from the repo root (requires Node.js 18+, no `npm install` needed):
+After editing docs, templates, or installers, run all built-in automated tests from the repo root (requires Node.js 18+, no `npm install` needed):
 
 ```bash
 node --test
