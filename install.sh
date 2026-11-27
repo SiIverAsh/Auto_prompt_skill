@@ -134,7 +134,7 @@ WANT_IDS=""
 for id in $WANT; do
   case " $KNOWN " in
     *" $id "*) WANT_IDS="$WANT_IDS $id" ;;
-    *) die "未知的目标：$id（可用：$KNOWN）" ;;
+    *) die "未知的目标：${id}（可用：${KNOWN}）" ;;
   esac
 done
 set +f
@@ -180,16 +180,16 @@ install_one() {
   local name=$1 dest=$2
   if [ -e "$dest" ] || [ -L "$dest" ]; then
     if [ ! -L "$dest" ] && holds_source "$dest"; then
-      warn "跳过 $name：$(pretty "$dest") 指向本仓库，不能覆盖"
+      warn "跳过 ${name}：$(pretty "$dest") 指向本仓库，不能覆盖"
       return 1
     fi
     if ! owns "$dest" && [ $FORCE -eq 0 ]; then
-      warn "跳过 $name：$(pretty "$dest") 已存在且不是本技能（加 --force 覆盖）"
+      warn "跳过 ${name}：$(pretty "$dest") 已存在且不是本技能（加 --force 覆盖）"
       return 1
     fi
   fi
   if [ $DRY -eq 1 ]; then
-    say "  [dry-run] $name -> $(pretty "$dest")（$MODE）"
+    say "  [dry-run] $name -> $(pretty "$dest")（${MODE}）"
     return 0
   fi
   if ! mkdir -p "$(dirname "$dest")"; then
@@ -221,7 +221,7 @@ uninstall_one() {
   local name=$1 dest=$2
   if [ -L "$dest" ]; then
     if ! owns "$dest"; then
-      warn "跳过 $name：$(pretty "$dest") 不是本技能的链接，未删除"
+      warn "跳过 ${name}：$(pretty "$dest") 不是本技能的链接，未删除"
       return 3
     fi
     if [ $DRY -eq 1 ]; then
@@ -232,16 +232,16 @@ uninstall_one() {
       warn "无法删除链接 $(pretty "$dest")"
       return 1
     }
-    say "  - $name：已删除链接 $(pretty "$dest")"
+    say "  - ${name}：已删除链接 $(pretty "$dest")"
     return 0
   fi
   [ -e "$dest" ] || return 3
   if holds_source "$dest"; then
-    warn "跳过 $name：$(pretty "$dest") 指向本仓库，未删除"
+    warn "跳过 ${name}：$(pretty "$dest") 指向本仓库，未删除"
     return 1
   fi
   if ! is_ours "$dest"; then
-    warn "跳过 $name：$(pretty "$dest") 不是本技能，未删除"
+    warn "跳过 ${name}：$(pretty "$dest") 不是本技能，未删除"
     return 3
   fi
   if [ $DRY -eq 1 ]; then
@@ -252,7 +252,7 @@ uninstall_one() {
     warn "无法删除 $(pretty "$dest")"
     return 1
   }
-  say "  - $name：已删除 $(pretty "$dest")"
+  say "  - ${name}：已删除 $(pretty "$dest")"
 }
 
 case $(uname -s 2>/dev/null) in
@@ -264,7 +264,7 @@ esac
 if [ $UNINSTALL -eq 1 ]; then
   say "卸载 $SKILL"
 else
-  say "安装 $SKILL（$MODE）"
+  say "安装 ${SKILL}（${MODE}）"
   say "来源：$SRC"
 fi
 DONE=完成：
@@ -311,7 +311,7 @@ if [ $UNINSTALL -eq 0 ] && [ $TARGET_GIVEN -eq 0 ] && [ $ready -eq 1 ]; then
     [ -n "$base" ] && [ "$(physical "$dir")" = "$base" ] && continue
     if [ ! -L "$dest" ] && holds_source "$dest"; then continue; fi
     if ! owns "$dest"; then
-      warn "保留 $name：$(pretty "$dest") 不是本技能，可能与通用目录中的技能重名"
+      warn "保留 ${name}：$(pretty "$dest") 不是本技能，可能与通用目录中的技能重名"
       continue
     fi
     if [ $DRY -eq 1 ]; then
@@ -323,7 +323,7 @@ if [ $UNINSTALL -eq 0 ] && [ $TARGET_GIVEN -eq 0 ] && [ $ready -eq 1 ]; then
         failed=$((failed + 1))
         continue
       fi
-      say "  - $name：移除重复副本 $(pretty "$dest")（改由 ~/.agents/skills 提供）"
+      say "  - ${name}：移除重复副本 $(pretty "$dest")（改由 ~/.agents/skills 提供）"
     fi
     swept=$((swept + 1))
   done <<EOF
@@ -333,7 +333,7 @@ fi
 
 if [ $UNINSTALL -eq 1 ]; then
   if [ $ok -eq 0 ] && [ $failed -eq 0 ]; then
-    say "没有找到已安装的 $SKILL。"
+    say "没有找到已安装的 ${SKILL}。"
   else
     say "${DONE}卸载 $ok 处，失败 $failed 处。个人档案 $(pretty "$PROFILE") 已保留。"
   fi
@@ -352,7 +352,7 @@ else
   fi
   extra=""
   [ $swept -gt 0 ] && extra="，移除重复 $swept 处"
-  say "${DONE}安装 $ok 处$extra，失败 $failed 处。"
+  say "${DONE}安装 $ok 处${extra}，失败 $failed 处。"
   [ $ok -gt 0 ] && [ $DRY -eq 0 ] && say "下一步：重启 Agent 或新开会话，然后说\"帮我写个提示词：……\"。"
 fi
 
