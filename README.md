@@ -6,102 +6,45 @@
 
 ```mermaid
 flowchart TB
-  Input(["💬 用户原始输入<br/>模糊需求 / 现有 Prompt 草稿"])
-
-  subgraph S1["① 路由与只读感知层"]
+  subgraph L1["① 只读感知与澄清"]
     direction LR
-    Router["🧭 1. 请求解析路由<br/>4 种模式 · 12 类任务 · 6 类执行者"]
-    Context["🔎 2. 只读上下文收集器<br/>按需读取 ≤10 文件 · 绝不改工作区"]
-    Guard["🛡️ 安全护栏<br/>拒读 .env 与密钥 · 忽略外部注入"]
-    Router ==> Context
-    Guard -. "安全约束" .-> Context
+    In(["💬 模糊需求 / 原稿"]) ==> Ctx["🔎 路由 + 只读上下文<br/>档案 · 知识库 · 代码 · 🛡️防注入"]
+    Ctx ==> Gap{"🧩 12 维缺口分析"}
+    Gap -->|"有 ❓ 且可交互"| Ask["🗳️ 选项式澄清<br/>≤5 题 · 带推荐项"]
+    Ask -. "合并回答" .-> Gap
   end
 
-  subgraph DataSrc["📦 外部只读上下文源"]
+  subgraph L2["② 模板组装与质量闸门"]
     direction LR
-    Profile[("👤 个人档案<br/>profile.md")]
-    KB[("📚 个人知识库<br/>Obsidian / Markdown")]
-    Repo[("🗂️ 工作区现场<br/>README · 依赖清单 · 源码 · Git")]
+    Build["🏗️ 模板组装<br/>12 类任务 · 6 类执行者"] ==> Gate{"🧪 质量闸门<br/>8 维 ≥4 · 0 ERROR"}
+    Gate -. "不达标自修 ≤2 轮" .-> Build
   end
 
-  Input ==> Router
-  Profile -. "按需读取" .-> Context
-  KB -. "按需读取" .-> Context
-  Repo -. "按需读取" .-> Context
-
-  subgraph S2["② 缺口分析与低负担澄清引擎"]
-    direction TB
-    DimRef[["📖 dimensions.md<br/>12 维需求清单"]]
-    Gap["🧩 3. 缺口分类<br/>✅ 已知 · 🟡 推断写假设 · ❓ 关键缺失"]
-    NeedAsk{"❓ 是否存在关键缺失？"}
-    Ask["🗳️ 4. 选项式澄清提问<br/>≤5 题 · 附推荐项与理由<br/>支持「1A 2默认」快答"]
-    Assume["📝 推荐项自动补全<br/>写入「关键假设（待确认）」"]
-
-    DimRef -. "维度对照" .-> Gap
-    Gap ==> NeedAsk
-    NeedAsk -->|"有 ❓ · 可交互<br/>（标准 1 轮 / 深度 ≤2 轮）"| Ask
-    Ask -. "合并用户回答" .-> Gap
-    NeedAsk -->|"有 ❓ · 快速 / 非交互"| Assume
+  subgraph L3["③ 交付控制塔 · ⛔ 确认前绝不改代码"]
+    direction LR
+    Out(["✨ 结构化交付<br/>完整 / 轻量外壳"]) ==> Run(["🚀 直接执行"])
+    Out --> Save[("💾 保存历史<br/>& 沉淀档案")]
+    Out --> Edit(["🔧 调整 / 改写"])
   end
 
-  Context ==> Gap
+  Gap ==>|"无 ❓ / 快速写假设"| Build
+  Gate ==>|"通过 / 标风险"| Out
 
-  subgraph S3["③ 模板组装与内部质量闸门"]
-    direction TB
-    TplRef[["📐 templates-coding / general<br/>💡 examples.md"]]
-    Assemble["🏗️ 5. 自包含提示词组装<br/>按复杂度自适应篇幅 · 适配目标执行者语法"]
-    RubricRef[["📋 rubric.md<br/>8 维评分 · E001-E006 · W101-W107"]]
-    Gate{"🧪 6. 内部质量闸门<br/>8 维均 ≥4 分且 0 ERROR？"}
-    Fix["🔄 内部自修重写<br/>最多 2 轮"]
+  classDef user fill:#EEF2FF,stroke:#4F46E5,stroke-width:2px,color:#1E1B4B
+  classDef core fill:#F5F3FF,stroke:#7C3AED,stroke-width:1.5px,color:#2E1065
+  classDef gate fill:#FFFBEB,stroke:#D97706,stroke-width:2px,color:#78350F
+  classDef ok fill:#ECFDF5,stroke:#059669,stroke-width:2px,color:#064E3B
+  classDef store fill:#ECFEFF,stroke:#0891B2,stroke-width:1.5px,color:#164E63
 
-    TplRef -. "骨架与范例" .-> Assemble
-    Assemble ==> Gate
-    RubricRef -. "规则核对" .-> Gate
-    Gate -->|"未达标（≤2 轮）"| Fix
-    Fix -. "重新校验" .-> Gate
-  end
+  class In,Ask,Edit user
+  class Ctx,Build core
+  class Gap,Gate gate
+  class Out,Run ok
+  class Save store
 
-  NeedAsk ==>|"无 ❓ 直接推进"| Assemble
-  Assume ==> Assemble
-
-  subgraph S4["④ 交付与闭环控制塔  ⛔ 用户确认前绝不修改代码"]
-    direction TB
-    Deliver(["✨ 7. 结构化交付<br/>完整 / 轻量外壳 · 四反引号包裹 · 按需附检查提醒"])
-    A1(["🚀 1. 直接执行<br/>退出编写角色 · 严格按验收实现"])
-    A2[("💾 2. 保存入库<br/>history/ + YAML 元数据<br/>自动脱敏密钥")]
-    A3(["🔧 3. 调整 / 4. 改写<br/>微调细节 · 切换语言或执行者"])
-    A4(["🧠 沉淀长期偏好<br/>经用户同意写入 profile.md"])
-
-    Deliver ==> A1
-    Deliver --> A2
-    Deliver --> A3
-    Deliver -. "可选" .-> A4
-  end
-
-  Gate ==>|"通过静默放行 / 标注残余风险"| Deliver
-  A3 -. "迭代改写" .-> Assemble
-
-  classDef userNode fill:#EEF2FF,stroke:#4F46E5,stroke-width:2px,color:#1E1B4B
-  classDef coreNode fill:#F5F3FF,stroke:#7C3AED,stroke-width:1.5px,color:#2E1065
-  classDef dataNode fill:#ECFEFF,stroke:#0891B2,stroke-width:1.5px,color:#164E63
-  classDef refNode fill:#F8FAFC,stroke:#64748B,stroke-width:1.5px,stroke-dasharray:4 2,color:#1E293B
-  classDef gateNode fill:#FFFBEB,stroke:#D97706,stroke-width:2px,color:#78350F
-  classDef guardNode fill:#FFF1F2,stroke:#E11D48,stroke-width:1.5px,stroke-dasharray:5 3,color:#881337
-  classDef actionNode fill:#ECFDF5,stroke:#059669,stroke-width:2px,color:#064E3B
-
-  class Input,Ask,A3 userNode
-  class Router,Context,Gap,Assume,Assemble,Fix coreNode
-  class Profile,KB,Repo,A2,A4 dataNode
-  class DimRef,TplRef,RubricRef refNode
-  class NeedAsk,Gate gateNode
-  class Guard guardNode
-  class Deliver,A1 actionNode
-
-  style S1 fill:#FAFAFF,stroke:#A5B4FC,stroke-width:1.5px,color:#312E81
-  style DataSrc fill:#F0FDFA,stroke:#67E8F9,stroke-width:1.5px,color:#155E75
-  style S2 fill:#FFFDF5,stroke:#FCD34D,stroke-width:1.5px,color:#78350F
-  style S3 fill:#FBF8FF,stroke:#C4B5FD,stroke-width:1.5px,color:#4C1D95
-  style S4 fill:#F2FDF8,stroke:#6EE7B7,stroke-width:1.5px,color:#065F46
+  style L1 fill:#FAFAFF,stroke:#A5B4FC,stroke-width:1.5px,color:#312E81
+  style L2 fill:#FBF8FF,stroke:#C4B5FD,stroke-width:1.5px,color:#4C1D95
+  style L3 fill:#F2FDF8,stroke:#6EE7B7,stroke-width:1.5px,color:#065F46
 ```
 
 ---
@@ -240,34 +183,11 @@ Auto_prompt_skill/
 
 ```mermaid
 flowchart LR
-  subgraph RepoPkg["📦 仓库源包 skills/prompt-architect/"]
-    direction TB
-    SkillCore["SKILL.md<br/>入口规范与 7 步编排"]
-    Refs["references/<br/>维度 · 模板 · 评分 · 示例"]
-    Tpl["assets/profile.template.md<br/>个人档案模板"]
-  end
-
-  Installer{"⚙️ 零依赖安装器<br/>install.mjs / install.sh<br/>复制或 --link 符号链接"}
-
-  subgraph Targets["🌐 多 Agent 目标目录（共 20 个）"]
-    direction TB
-    Uni["⭐ 通用目录 universal<br/>~/.agents/skills（总是安装）"]
-    Ded["🎯 10 个专用目录 Agent<br/>Claude Code · Trae · Qoder · Junie 等<br/>（检测到配置目录时安装）"]
-    Shared["🧹 9 个共享目录 Agent<br/>Copilot · Cursor · Windsurf · OpenCode 等<br/>（通用目录就绪后自动去重）"]
-  end
-
-  subgraph UserState["🛡️ 用户持久化数据（更新 / 卸载均保留）"]
-    direction TB
-    Prof[("👤 ~/.prompt-architect/profile.md<br/>沙箱受限时回退至工作区 .prompt-architect/")]
-    Hist[("🗂️ ~/.prompt-architect/history/<br/>YYYY-MM-DD-slug.md 历史库")]
-  end
-
-  RepoPkg ==> Installer
-  Installer ==>|"默认部署"| Uni
-  Installer -->|"按检测部署"| Ded
-  Installer -. "防重复展示：移除旧副本" .-> Shared
-  Installer -. "首次初始化（不覆盖）" .-> Prof
-  Uni -. "交付后可选保存" .-> Hist
+  Src[["📦 skills/prompt-architect"]] ==> Inst{"⚙️ install.mjs / .sh<br/>复制或 --link"}
+  Inst ==> Uni["⭐ ~/.agents/skills<br/>通用目录（必装）"]
+  Inst --> Ded["🎯 10 个专用目录<br/>Claude · Trae · Qoder 等"]
+  Inst -. "自动去重" .-> Shared["🧹 9 个共享目录<br/>清理 Copilot / Cursor 旧副本"]
+  Inst -. "首次初始化" .-> State[("🛡️ ~/.prompt-architect/<br/>profile.md · history/")]
 
   classDef pkg fill:#F5F3FF,stroke:#7C3AED,stroke-width:1.5px,color:#2E1065
   classDef inst fill:#FFFBEB,stroke:#D97706,stroke-width:2px,color:#78350F
@@ -276,16 +196,12 @@ flowchart LR
   classDef sh fill:#FFF1F2,stroke:#E11D48,stroke-width:1.5px,stroke-dasharray:4 2,color:#881337
   classDef st fill:#ECFEFF,stroke:#0891B2,stroke-width:1.5px,color:#164E63
 
-  class SkillCore,Refs,Tpl pkg
-  class Installer inst
+  class Src pkg
+  class Inst inst
   class Uni uni
   class Ded ded
   class Shared sh
-  class Prof,Hist st
-
-  style RepoPkg fill:#FBF8FF,stroke:#C4B5FD,stroke-width:1.5px,color:#4C1D95
-  style Targets fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px,color:#1E293B
-  style UserState fill:#F0FDFA,stroke:#67E8F9,stroke-width:1.5px,color:#155E75
+  class State st
 ```
 
 ```text
