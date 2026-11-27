@@ -5,15 +5,103 @@
 项目完全 **Agent 原生**，技能本体由纯 Markdown 构成，无需服务端、API Key 或额外模型调用框架，可跨 GitHub Copilot、Claude Code、Cursor、Codex、Gemini CLI、Windsurf、Trae 等主流 AI Agent 复用。
 
 ```mermaid
-flowchart LR
-  A[模糊需求] --> B[解析模式与目标]
-  B --> C[只读收集上下文]
-  C --> D[12 维缺口分析]
-  D --> E[必要时选项式澄清]
-  E --> F[模板组装与约束补全]
-  F --> G[8 维自检与检查清单]
-  G --> H[交付提示词]
-  H --> I[执行 / 保存 / 调整 / 改写]
+flowchart TB
+  Input(["💬 用户原始输入<br/>模糊需求 / 现有 Prompt 草稿"])
+
+  subgraph S1["① 路由与只读感知层"]
+    direction LR
+    Router["🧭 1. 请求解析路由<br/>4 种模式 · 12 类任务 · 6 类执行者"]
+    Context["🔎 2. 只读上下文收集器<br/>按需读取 ≤10 文件 · 绝不改工作区"]
+    Guard["🛡️ 安全护栏<br/>拒读 .env 与密钥 · 忽略外部注入"]
+    Router ==> Context
+    Guard -. "安全约束" .-> Context
+  end
+
+  subgraph DataSrc["📦 外部只读上下文源"]
+    direction LR
+    Profile[("👤 个人档案<br/>profile.md")]
+    KB[("📚 个人知识库<br/>Obsidian / Markdown")]
+    Repo[("🗂️ 工作区现场<br/>README · 依赖清单 · 源码 · Git")]
+  end
+
+  Input ==> Router
+  Profile -. "按需读取" .-> Context
+  KB -. "按需读取" .-> Context
+  Repo -. "按需读取" .-> Context
+
+  subgraph S2["② 缺口分析与低负担澄清引擎"]
+    direction TB
+    DimRef[["📖 dimensions.md<br/>12 维需求清单"]]
+    Gap["🧩 3. 缺口分类<br/>✅ 已知 · 🟡 推断写假设 · ❓ 关键缺失"]
+    NeedAsk{"❓ 是否存在关键缺失？"}
+    Ask["🗳️ 4. 选项式澄清提问<br/>≤5 题 · 附推荐项与理由<br/>支持「1A 2默认」快答"]
+    Assume["📝 推荐项自动补全<br/>写入「关键假设（待确认）」"]
+
+    DimRef -. "维度对照" .-> Gap
+    Gap ==> NeedAsk
+    NeedAsk -->|"有 ❓ · 可交互<br/>（标准 1 轮 / 深度 ≤2 轮）"| Ask
+    Ask -. "合并用户回答" .-> Gap
+    NeedAsk -->|"有 ❓ · 快速 / 非交互"| Assume
+  end
+
+  Context ==> Gap
+
+  subgraph S3["③ 模板组装与内部质量闸门"]
+    direction TB
+    TplRef[["📐 templates-coding / general<br/>💡 examples.md"]]
+    Assemble["🏗️ 5. 自包含提示词组装<br/>按复杂度自适应篇幅 · 适配目标执行者语法"]
+    RubricRef[["📋 rubric.md<br/>8 维评分 · E001-E006 · W101-W107"]]
+    Gate{"🧪 6. 内部质量闸门<br/>8 维均 ≥4 分且 0 ERROR？"}
+    Fix["🔄 内部自修重写<br/>最多 2 轮"]
+
+    TplRef -. "骨架与范例" .-> Assemble
+    Assemble ==> Gate
+    RubricRef -. "规则核对" .-> Gate
+    Gate -->|"未达标（≤2 轮）"| Fix
+    Fix -. "重新校验" .-> Gate
+  end
+
+  NeedAsk ==>|"无 ❓ 直接推进"| Assemble
+  Assume ==> Assemble
+
+  subgraph S4["④ 交付与闭环控制塔  ⛔ 用户确认前绝不修改代码"]
+    direction TB
+    Deliver(["✨ 7. 结构化交付<br/>完整 / 轻量外壳 · 四反引号包裹 · 按需附检查提醒"])
+    A1(["🚀 1. 直接执行<br/>退出编写角色 · 严格按验收实现"])
+    A2[("💾 2. 保存入库<br/>history/ + YAML 元数据<br/>自动脱敏密钥")]
+    A3(["🔧 3. 调整 / 4. 改写<br/>微调细节 · 切换语言或执行者"])
+    A4(["🧠 沉淀长期偏好<br/>经用户同意写入 profile.md"])
+
+    Deliver ==> A1
+    Deliver --> A2
+    Deliver --> A3
+    Deliver -. "可选" .-> A4
+  end
+
+  Gate ==>|"通过静默放行 / 标注残余风险"| Deliver
+  A3 -. "迭代改写" .-> Assemble
+
+  classDef userNode fill:#EEF2FF,stroke:#4F46E5,stroke-width:2px,color:#1E1B4B
+  classDef coreNode fill:#F5F3FF,stroke:#7C3AED,stroke-width:1.5px,color:#2E1065
+  classDef dataNode fill:#ECFEFF,stroke:#0891B2,stroke-width:1.5px,color:#164E63
+  classDef refNode fill:#F8FAFC,stroke:#64748B,stroke-width:1.5px,stroke-dasharray:4 2,color:#1E293B
+  classDef gateNode fill:#FFFBEB,stroke:#D97706,stroke-width:2px,color:#78350F
+  classDef guardNode fill:#FFF1F2,stroke:#E11D48,stroke-width:1.5px,stroke-dasharray:5 3,color:#881337
+  classDef actionNode fill:#ECFDF5,stroke:#059669,stroke-width:2px,color:#064E3B
+
+  class Input,Ask,A3 userNode
+  class Router,Context,Gap,Assume,Assemble,Fix coreNode
+  class Profile,KB,Repo,A2,A4 dataNode
+  class DimRef,TplRef,RubricRef refNode
+  class NeedAsk,Gate gateNode
+  class Guard guardNode
+  class Deliver,A1 actionNode
+
+  style S1 fill:#FAFAFF,stroke:#A5B4FC,stroke-width:1.5px,color:#312E81
+  style DataSrc fill:#F0FDFA,stroke:#67E8F9,stroke-width:1.5px,color:#155E75
+  style S2 fill:#FFFDF5,stroke:#FCD34D,stroke-width:1.5px,color:#78350F
+  style S3 fill:#FBF8FF,stroke:#C4B5FD,stroke-width:1.5px,color:#4C1D95
+  style S4 fill:#F2FDF8,stroke:#6EE7B7,stroke-width:1.5px,color:#065F46
 ```
 
 ---
@@ -146,9 +234,59 @@ Auto_prompt_skill/
 | [install.test.mjs](tests/install.test.mjs) | 集成测试 | 在隔离临时 `HOME` 中覆盖默认检测、重复安装、复制/链接互转、共享目录去重、失效链接替换、外来目录/链接保护、源目录保护及自定义环境变量 |
 | [ci.yml](.github/workflows/ci.yml) | CI 配置 | 在 `ubuntu-latest`、`windows-latest`、`macos-latest` 三平台使用 Node 22 执行 `node --test` |
 
-### 3. 运行时与安装产物位置
+### 3. 跨 Agent 分发与运行时目录拓扑
 
-除仓库本身外，安装与使用过程会在用户目录或工作区产生以下文件：
+除仓库本身外，安装器会将技能包分发至用户级目录，并在运行时维护持久化档案与提示词库：
+
+```mermaid
+flowchart LR
+  subgraph RepoPkg["📦 仓库源包 skills/prompt-architect/"]
+    direction TB
+    SkillCore["SKILL.md<br/>入口规范与 7 步编排"]
+    Refs["references/<br/>维度 · 模板 · 评分 · 示例"]
+    Tpl["assets/profile.template.md<br/>个人档案模板"]
+  end
+
+  Installer{"⚙️ 零依赖安装器<br/>install.mjs / install.sh<br/>复制或 --link 符号链接"}
+
+  subgraph Targets["🌐 多 Agent 目标目录（共 20 个）"]
+    direction TB
+    Uni["⭐ 通用目录 universal<br/>~/.agents/skills（总是安装）"]
+    Ded["🎯 10 个专用目录 Agent<br/>Claude Code · Trae · Qoder · Junie 等<br/>（检测到配置目录时安装）"]
+    Shared["🧹 9 个共享目录 Agent<br/>Copilot · Cursor · Windsurf · OpenCode 等<br/>（通用目录就绪后自动去重）"]
+  end
+
+  subgraph UserState["🛡️ 用户持久化数据（更新 / 卸载均保留）"]
+    direction TB
+    Prof[("👤 ~/.prompt-architect/profile.md<br/>沙箱受限时回退至工作区 .prompt-architect/")]
+    Hist[("🗂️ ~/.prompt-architect/history/<br/>YYYY-MM-DD-slug.md 历史库")]
+  end
+
+  RepoPkg ==> Installer
+  Installer ==>|"默认部署"| Uni
+  Installer -->|"按检测部署"| Ded
+  Installer -. "防重复展示：移除旧副本" .-> Shared
+  Installer -. "首次初始化（不覆盖）" .-> Prof
+  Uni -. "交付后可选保存" .-> Hist
+
+  classDef pkg fill:#F5F3FF,stroke:#7C3AED,stroke-width:1.5px,color:#2E1065
+  classDef inst fill:#FFFBEB,stroke:#D97706,stroke-width:2px,color:#78350F
+  classDef uni fill:#ECFDF5,stroke:#059669,stroke-width:2px,color:#064E3B
+  classDef ded fill:#EEF2FF,stroke:#4F46E5,stroke-width:1.5px,color:#1E1B4B
+  classDef sh fill:#FFF1F2,stroke:#E11D48,stroke-width:1.5px,stroke-dasharray:4 2,color:#881337
+  classDef st fill:#ECFEFF,stroke:#0891B2,stroke-width:1.5px,color:#164E63
+
+  class SkillCore,Refs,Tpl pkg
+  class Installer inst
+  class Uni uni
+  class Ded ded
+  class Shared sh
+  class Prof,Hist st
+
+  style RepoPkg fill:#FBF8FF,stroke:#C4B5FD,stroke-width:1.5px,color:#4C1D95
+  style Targets fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1.5px,color:#1E293B
+  style UserState fill:#F0FDFA,stroke:#67E8F9,stroke-width:1.5px,color:#155E75
+```
 
 ```text
 ~/.agents/skills/prompt-architect/        # 通用技能安装目录（复制副本或指向仓库的符号链接/目录联接）
