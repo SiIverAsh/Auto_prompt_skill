@@ -11,7 +11,8 @@ const skill = 'prompt-architect';
 const windows = process.platform === 'win32';
 // 官方文档或源码确认这些 Agent 也读取 ~/.agents/skills；再装到各自目录会让同一技能出现两次
 const shared = new Set([
-  'github-copilot', 'cursor', 'windsurf', 'qwen-code', 'opencode', 'amp', 'roo', 'augment', 'goose',
+  'github-copilot', 'codex', 'gemini-cli', 'cursor', 'windsurf', 'qwen-code',
+  'opencode', 'amp', 'roo', 'augment', 'goose',
 ]);
 const help = `用法：node install.mjs [选项]
 
@@ -120,6 +121,7 @@ function main(argv) {
   const home = resolve((windows ? process.env.USERPROFILE || process.env.HOME : process.env.HOME) || homedir());
   const config = resolve(process.env.XDG_CONFIG_HOME || join(home, '.config'));
   const claude = resolve(process.env.CLAUDE_CONFIG_DIR || join(home, '.claude'));
+  const codex = resolve(process.env.CODEX_HOME || join(home, '.codex'));
   const appdata = resolve(process.env.APPDATA || join(home, 'AppData', 'Roaming'));
   const goose = windows ? join(appdata, 'Block', 'goose', 'config') : join(config, 'goose');
   const root = dirname(realpathSync(fileURLToPath(import.meta.url)));
@@ -132,6 +134,8 @@ function main(argv) {
   const rows = [
     ['universal', '通用目录', null, join(home, '.agents', 'skills')],
     ['github-copilot', 'GitHub Copilot', null, join(home, '.copilot', 'skills')],
+    ['codex', 'Codex', codex, join(codex, 'skills')],
+    ['gemini-cli', 'Gemini CLI', join(home, '.gemini')],
     ['claude-code', 'Claude Code', claude, join(claude, 'skills')],
     ['cursor', 'Cursor', join(home, '.cursor')],
     ['windsurf', 'Windsurf', join(home, '.codeium', 'windsurf')],

@@ -44,14 +44,23 @@
 | 中文 | English | 中文 | English |
 |---|---|---|---|
 | 目标 | `Goal` | 非目标 | `Non-Goals` |
-| 背景 | `Context` | 约束 | `Constraints` |
-| 需求 / 要求 | `Requirements` | 输出 / 输出规范 | `Output` / `Output Format` |
+| 背景 / 背景与现状 / 背景与宿主环境 | `Context` | 约束 | `Constraints` |
+| 需求 / 要求 / 方案要求 | `Requirements` | 输出 / 输出规范 / 输出格式 | `Output` / `Output Format` |
 | 边界情况 | `Edge Cases` | 验收标准 | `Acceptance Criteria` |
-| 执行方式 | `Execution` | 假设 | `Assumptions` |
-| 角色与边界 | `Role & Boundaries` | 异常与拒答策略 | `Fallbacks & Refusals` |
-| 不变量 | `Invariants` | 备选方案对比 | `Options & Trade-offs` |
+| 执行方式 | `Execution` | 自主决策范围 | `Autonomy` |
+| 假设 | `Assumptions` | 范围 | `Scope` |
+| 不变量 | `Invariants` | 现象 / 线索 | `Symptoms` / `Clues` |
+| 现状与基线 | `Baseline & Bottlenecks` | 备选方案对比 | `Options & Trade-offs` |
+| 测试用例矩阵 | `Test Matrix` | Mock 与隔离边界 | `Mocking & Isolation` |
+| 页面结构与信息主次 | `Layout & Hierarchy` | 交互与状态流转 | `Interactions & States` |
 | 编排架构 | `Architecture & Orchestration` | 工具与权限边界 | `Tools & Permissions` |
-| 停止条件与安全护栏 | `Stop Conditions & Guardrails` | 断点续跑与增量落盘 | `Checkpointing & Incremental Output` |
+| 上下文与记忆策略 | `Context & Memory` | 停止条件与安全护栏 | `Stop Conditions & Guardrails` |
+| 数据源与字段契约 | `Data Contract` | 断点续跑与增量落盘 | `Checkpointing & Incremental Output` |
+| 稳定性与数据安全 | `Safety & Deduplication` | 可观测性指标 | `Observability Metrics` |
+| 角色与边界 | `Role & Boundaries` | 输入与上下文 | `Context & Trust Boundary` |
+| 工作流程与工具规则 | `Workflow & Tools` | 异常与拒答策略 | `Fallbacks & Refusals` |
+| 字段 Schema 与分类口径 | `Schema & Classification Rules` | 置信度与复核分流 | `Confidence & Review Routing` |
+| 审查重点（按优先级） | `Review Focus` | 可调参数 / 示例 | `Tunable Parameters` / `Examples` |
 
 ## 常见反模式与修正
 

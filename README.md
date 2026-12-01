@@ -2,7 +2,7 @@
 
 **简体中文** | [English](README.en.md)
 
-**Prompt Architect** 是一个帮 AI 听懂你真实想法的开源技能（`v1.3.0`）。
+**Prompt Architect** 是一个帮 AI 听懂你真实想法的开源技能（`v1.4.0`，MIT 协议）。
 
 平时跟 AI 对话，我们经常只有个模糊念头，比如：
 
@@ -24,8 +24,8 @@
    它会自动看一眼你的项目文件（如 `README`、依赖配置、相关源码）和你的个人习惯；遇到大项目和长文件，会先搜索定位再按行号分段精读，不乱吞整个仓库的 Token。能自己查到的绝不烦你，同时自动跳过 `.env`、密码和私钥。
 2. **只问最关键的几道选择题**
    遇到查不到、但又会影响结果的细节，它会把问题合成一轮，**最多出 5 道选择题**，每道题都帮你标好推荐选项和理由。你回一句「`1A 2默认`」就行，不用费劲打字。
-3. **自动套模板 + 内部自查**
-   根据你的任务类型挑好合适的结构，把目标、背景、约束、**这次不做什么**和**怎么验收**全写清楚；交给你之前还会悄悄自查一遍——有没有漏写验收标准、有没有「尽量优化一下」这种空话、有没有混进密码或占位符。
+3. **自动套模板 + 确定性质检**
+   根据你的任务类型挑好合适的结构，把目标、背景、约束、**这次不做什么**和**怎么验收**全写清楚；交稿前还会结合评分表与内置零依赖质检脚本（`lint-prompt.mjs`）排查漏写的验收项、「尽量优化一下」这类空话、残留占位符或意外混入的密钥。
 4. **交给你确认，绝不自作主张改代码**
    写好后会把可直接复制的提示词交给你，并给你 4 个选项：
    - `1 直接执行`：觉得没问题，立刻按这份提示词开工
@@ -46,9 +46,9 @@
 
 ### 3. 能写哪些类型的提示词？
 
-不止能写普通功能代码，一共内置了 **19 类常见场景**（具体成稿效果可以看 [七个完整示例](skills/prompt-architect/references/examples.md)）：
+不止能写普通功能代码，一共内置了 **20 类常见场景**（具体成稿效果可以看 [七个完整示例](skills/prompt-architect/references/examples.md)）：
 
-- **研发与工程**：开发新功能、修 Bug、代码重构、性能优化、前端 UI / 交互改版、架构设计 / 技术方案（PRD / RFC）、数据采集与批处理流水线、代码审查、写给云端 Agent / GitHub Issue 的任务单
+- **研发与工程**：开发新功能、修 Bug、代码重构、测试补齐（单元 / 集成 / E2E）、性能优化、前端 UI / 交互改版、架构设计 / 技术方案（PRD / RFC）、数据采集与批处理流水线、代码审查、写给云端 Agent / GitHub Issue 的任务单
 - **构建 AI 与规则**：从零构建 Agent / 智能体工作流（工具权限边界、记忆策略与安全护栏）、系统提示词（System Prompt）、结构化信息抽取与分类打标
 - **通用与创作**：技术调研、写文章 / 邮件、汇报总结与知识库复盘沉淀、数据分析、画图 / 视频生成（适配 Midjourney、Stable Diffusion、GPT-image、即梦、可灵等）、游戏玩法设计、学习讲解
 
@@ -60,12 +60,12 @@
 - **挂载笔记库**：如果你用 Obsidian 或本地 Markdown 记笔记，可以把索引路径填进档案里，它只会在需要时翻看相关笔记，不会乱扫整个文件夹。
 - **保存历史与自动索引**：选「保存」后会自动存到 `~/.prompt-architect/history/`（如果工具限制访问用户主目录，会自动存到当前项目的 `.prompt-architect/` 下），自动维护 `history/index.md` 目录索引方便以后检索复用，还会帮你把原话里的敏感信息打码。
 
-### 5. 一键安装到 20 种主流 AI 工具
+### 5. 一键安装到 21 种主流 AI 工具（22 个安装目标）
 
 仓库自带 **Node.js** 和 **Bash** 两套安装脚本，不依赖任何第三方 npm 包：
 
-- **默认装哪里**：装到通用目录 `~/.agents/skills`（GitHub Copilot、Cursor、Windsurf、Codex、Gemini CLI 等都能直接读），同时自动识别你电脑上装了哪些独立目录的工具（如 Claude Code、Trae、通义灵码、Qoder 等）并一起装好。
-- **自动防重复**：像 Copilot、Cursor 这类会读取通用目录的工具，安装脚本会自动清理它们旧目录里的重复副本，避免你在界面里看到两个一样的技能。
+- **默认装哪里**：装到通用目录 `~/.agents/skills`（GitHub Copilot、Codex、Gemini CLI、Cursor、Windsurf 等都能直接读），同时自动识别你电脑上装了哪些独立目录的工具（如 Claude Code、Trae、通义灵码、Qoder 等）并一起装好。
+- **自动防重复**：像 Copilot、Codex、Gemini CLI、Cursor 这类会读取通用目录的工具，安装脚本会自动清理它们旧目录里的重复副本，避免你在界面里看到两个一样的技能。
 - **安全不误删**：不会覆盖别人的同名目录，不会破坏本仓库，更新和卸载时都会完好保留你的个人档案和历史提示词。
 
 **三步上手：**
@@ -102,14 +102,15 @@ node install.mjs --uninstall                  # 卸载技能（会保留你的�
 
 ### 1. 仓库里都有什么？
 
-整个项目非常轻量，核心就是「一份技能说明书 + 几份参考手册 + 两个安装脚本 + 测试」：
+整个项目非常轻量，核心就是「一份技能说明书 + 几份参考手册 + 自动质检脚本 + 两个安装脚本 + 测试」：
 
 ```text
 Auto_prompt_skill/
+├── LICENSE                                    # MIT 开源许可证
 ├── README.md                                  # 中文说明文档（就是你现在看的这份）
 ├── README.en.md                               # 英文说明文档
 ├── install.mjs                                # 跨平台安装脚本（Node.js 18+）
-├── install.sh                                 # macOS / Linux / WSL 安装脚本（无需 Node）
+├── install.sh                                 # macOS / Linux / WSL / Git Bash 安装脚本（无需 Node）
 ├── .github/
 │   └── workflows/
 │       └── ci.yml                             # 自动测试配置（在三个系统上跑测试）
@@ -118,15 +119,18 @@ Auto_prompt_skill/
 │       ├── SKILL.md                           # 总指挥手册：定义 AI 怎么想、怎么问、怎么交稿
 │       ├── assets/
 │       │   └── profile.template.md            # 个人档案的空白模板
+│       ├── scripts/
+│       │   └── lint-prompt.mjs                # 零依赖提示词质检脚本（检查占位符、未闭合围栏、密钥等）
 │       └── references/                        # AI 按需分段查阅的 5 本参考手册
 │           ├── dimensions.md                  # 提问指南：要查哪 12 个方面、怎么出选择题
-│           ├── templates-coding.md            # 研发与工程的 9 套模板（含构建 Agent、PRD、UI、批处理等）+ 云端任务单
+│           ├── templates-coding.md            # 研发与工程的 10 套模板（含测试、Agent、PRD、UI、批处理等）+ 云端任务单
 │           ├── templates-general.md           # 通用与 AI 内容的 10 套模板（含信息抽取、汇报复盘、写作、画图等）
 │           ├── rubric.md                      # 质量检查表：8 项打分标准 + 常见雷区清单
 │           └── examples.md                    # 7 个不同场景的满分参考样例
 └── tests/
-    ├── skill.test.mjs                         # 检查文档格式、链接、版本同步、模板和示例完整性
-    └── install.test.mjs                       # 模拟各种边界情况，测试两个安装脚本稳不稳
+    ├── skill.test.mjs                         # 检查文档格式、链接、许可证、版本同步与模板完整性
+    ├── lint-prompt.test.mjs                   # 覆盖 E001-E006 / W101-W107 与 CLI 的质检脚本测试
+    └── install.test.mjs                       # 测试两个安装脚本的边界场景与 22 个目标双端一致性
 ```
 
 ### 2. 每个文件具体负责什么？
@@ -134,14 +138,15 @@ Auto_prompt_skill/
 | 文件 | 一句话说明 |
 |---|---|
 | [SKILL.md](skills/prompt-architect/SKILL.md) | 技能的「大脑」，规定了完整的 7 步流程、大仓库省 Token 策略、安全底线和交付格式 |
-| [dimensions.md](skills/prompt-architect/references/dimensions.md) | 教 AI 该从哪 12 个维度挑刺、19 类任务各自最常漏什么、怎么出选择题 |
-| [templates-coding.md](skills/prompt-architect/references/templates-coding.md) | 新功能、修 Bug、重构、性能优化、前端 UI 改版、架构 PRD、构建 Agent、数据批处理、代码审查和 Issue 任务单骨架 |
+| [lint-prompt.mjs](skills/prompt-architect/scripts/lint-prompt.mjs) | 零依赖提示词静态质检器，确定性拦截空章节、残留占位符、未闭合代码块、硬编码密钥与空话 |
+| [dimensions.md](skills/prompt-architect/references/dimensions.md) | 教 AI 该从哪 12 个维度挑刺、20 类任务各自最常漏什么、怎么出选择题 |
+| [templates-coding.md](skills/prompt-architect/references/templates-coding.md) | 新功能、修 Bug、重构、测试补齐、性能优化、前端 UI 改版、架构 PRD、构建 Agent、数据批处理、代码审查和 Issue 任务单骨架 |
 | [templates-general.md](skills/prompt-architect/references/templates-general.md) | 系统提示词、结构化抽取与分类、调研、写作、汇报复盘、数据分析、画图视频、游戏设计和学习的骨架 |
-| [rubric.md](skills/prompt-architect/references/rubric.md) | 交稿前的质检标准：8 项打分（每项至少 4/5 分）+ 13 条雷区排查（空话、占位符、泄露密码等） |
+| [rubric.md](skills/prompt-architect/references/rubric.md) | 交稿前的质检标准：8 项打分（每项至少 4/5 分）、13 条雷区排查及完整中英章节标题对照 |
 | [examples.md](skills/prompt-architect/references/examples.md) | 7 个从头到尾的示范案例（含中英文、简单/复杂、构建 Agent、写代码、画图、改旧提示词） |
 | [profile.template.md](skills/prompt-architect/assets/profile.template.md) | 首次安装时复制到你电脑 `~/.prompt-architect/profile.md` 的初始档案 |
 | [install.mjs](install.mjs) / [install.sh](install.sh) | 一键安装、更新、卸载与防重复清理脚本 |
-| [skill.test.mjs](tests/skill.test.mjs) / [install.test.mjs](tests/install.test.mjs) | 自动化测试，保证改文档和改脚本时不会把链接、格式或安装逻辑改坏 |
+| [skill.test.mjs](tests/skill.test.mjs) / [lint-prompt.test.mjs](tests/lint-prompt.test.mjs) / [install.test.mjs](tests/install.test.mjs) | 自动化测试套件，保障元数据、链接、质检规则与跨平台安装逻辑稳定可靠 |
 | [ci.yml](.github/workflows/ci.yml) | 提交代码时自动在 Linux / Windows / macOS 上跑一遍测试 |
 
 ### 3. 安装后文件会放到你电脑的哪里？
@@ -151,7 +156,7 @@ flowchart LR
   Src[["📦 skills/prompt-architect"]] ==> Inst{"⚙️ install.mjs / .sh<br/>复制或 --link"}
   Inst ==> Uni["⭐ ~/.agents/skills<br/>通用目录（必装）"]
   Inst --> Ded["🎯 10 个专用目录<br/>Claude · Trae · Qoder 等"]
-  Inst -. "自动去重" .-> Shared["🧹 9 个共享目录<br/>清理 Copilot / Cursor 旧副本"]
+  Inst -. "自动去重" .-> Shared["🧹 11 个共享目录<br/>清理 Copilot / Codex / Cursor 旧副本"]
   Inst -. "首次初始化" .-> State[("🛡️ ~/.prompt-architect/<br/>profile.md · history/")]
 
   classDef pkg fill:#F5F3FF,stroke:#7C3AED,stroke-width:1.5px,color:#2E1065
@@ -192,21 +197,19 @@ flowchart LR
   运行 `node install.mjs --link` 安装后，直接修改本仓库里的 [templates-coding.md](skills/prompt-architect/references/templates-coding.md)、[templates-general.md](skills/prompt-architect/references/templates-general.md) 或 [rubric.md](skills/prompt-architect/references/rubric.md)（比如加上团队自己的代码审查规范），改完所有 AI 工具自动生效，不用反复重装。
 - **列表里出现两个一样的技能怎么解决？**
   VS Code、Cursor 除了读通用目录，还会顺带读 `~/.claude/skills`；Junie / Qoder CLI 也有类似情况。运行 `node install.mjs --list` 看一下哪两处装重了，用 `node install.mjs --uninstall --target claude-code`（换成重复的那个 ID）删掉多余副本，以后更新只跑 `node install.mjs --target universal` 就清净了。
-- **把不好用的旧提示词拿来「翻新」**
-  手头有以前写过、但 AI 老是理解跑偏的提示词，直接发「帮我优化这段提示词：……」。它会先帮你把空话、漏项和互相矛盾的要求挑出来，再给一版清晰好用的新提示词。
+- **把不好用的旧提示词拿来「翻新」或跑静态质检**
+  手头有以前写过、但 AI 老是理解跑偏的提示词，直接发「帮我优化这段提示词：……」即可重塑；也可以本地运行 `node skills/prompt-architect/scripts/lint-prompt.mjs 你的提示词.md` 直接给手写提示词做静态体检。
 
 ### 2. 如果你想「一起改进这个项目」（后续升级方向）
 
-从当前代码看，这个项目还有 4 个很值得继续打磨的方向：
+从当前代码看，这个项目还有 3 个值得继续拓展的方向：
 
-1. **给质量检查配一个真正的自动检查脚本**
-   现在交稿前的质检全靠 AI 自己对照 [rubric.md](skills/prompt-architect/references/rubric.md) 自查，遇到弱一点的模型还是可能看漏占位符、没闭合的代码块或敏感信息。可以补一个零依赖的 Node.js 检查脚本，用确定性的规则把关，比光靠 AI 自查稳得多。
-2. **把两个安装脚本里的工具清单合到一份文件里**
-   目前 [install.mjs](install.mjs) 和 [install.sh](install.sh) 里各写了一遍 20 个 AI 工具的目录配置，以后新增工具很容易改了这边忘那边。把清单抽成一份公共配置文件，再在测试里核对两边的输出是否一致，维护起来会轻松很多。
-3. **准备一套「真题考卷」，实测不同模型的效果**
-   现在的 [skill.test.mjs](tests/skill.test.mjs) 主要检查文档格式、链接和模板完整性，还没测 AI 实际用起来听不听话。可以整理二三十道典型测试题（比如：会不会乱改代码、遇到恶意提示词会不会上当、简单任务会不会啰嗦），定期拿主流模型跑一遍打分，用真实表现指导提示词迭代。
-4. **支持「装到单个项目里」和 `npx` 一键安装**
-   现在只能装到个人电脑目录里，而且得先克隆整个仓库。以后可以加上 `--scope project` 参数，方便团队把定制好的提示词规范放进项目仓库大家共用；再发个 npm 包支持 `npx` 一行命令安装，上手门槛会更低。
+1. **准备一套「真题考卷」，实测不同模型的效果**
+   现有的自动化测试覆盖了文档链接、模板结构、质检脚本与双端安装一致性，但还没测真实大模型运行时的依从度。可以整理二三十道典型测试题（比如：确认前会不会偷改代码、遇到恶意提示词注入会不会上当、简单任务会不会过度啰嗦），定期拿主流模型跑分对比。
+2. **支持「装到单个项目里」和 `npx` 一键安装**
+   现在默认安装到个人用户目录，且需要先克隆仓库。后续可以加上 `--scope project` 参数，方便团队把定制好的提示词规范放进项目仓库共用；再发布 npm 包支持 `npx` 一行命令安装。
+3. **抽取安装目标的公共声明文件**
+   目前 `install.mjs` 和 `install.sh` 已通过自动化测试强制校验 22 个目标 ID、分类和路径完全一致；若后续支持的工具继续大幅增加，可进一步抽成单一数据文件读取。
 
 ### 改完怎么验证？
 

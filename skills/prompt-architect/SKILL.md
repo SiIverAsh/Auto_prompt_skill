@@ -11,8 +11,9 @@ description: >-
   workspace context selectively first, asks only the few questions that change the result, then
   outputs a self-checked prompt ready to copy, save or execute. Do not use it to carry out a task
   directly when the user has not asked for a prompt or for requirement clarification.
+license: MIT
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # Prompt Architect
@@ -38,7 +39,7 @@ metadata:
 | 项 | 可选值 | 默认 |
 |---|---|---|
 | 模式 | `标准`；`快速`（用户说"快速/直接生成/别问了"，或需求已足够清楚）；`深度`（新项目、架构设计、PRD、多模块改造等大任务）；`优化`（用户贴来现成的提示词） | 标准 |
-| 任务类型 | 编码-新功能、编码-修复、编码-重构、性能优化、前端 UI 改版、架构设计 / PRD、构建 Agent / 工作流、数据采集 / 批处理、代码审查、系统提示词 / Agent 规范、结构化抽取 / 分类、调研分析、写作、汇报总结 / 复盘、数据分析、图像视频生成、游戏设计、学习讲解、通用 | 通用 |
+| 任务类型 | 编码-新功能、编码-修复、编码-重构、测试补齐、性能优化、前端 UI 改版、架构设计 / PRD、构建 Agent / 工作流、数据采集 / 批处理、代码审查、系统提示词 / Agent 规范、结构化抽取 / 分类、调研分析、写作、汇报总结 / 复盘、数据分析、图像视频生成、游戏设计、学习讲解、通用 | 通用 |
 | 目标执行者 | 当前 Agent（在本工作区执行）、其他编码 Agent、云端 Agent 或 Issue、聊天模型（看不到工作区）、LLM 应用 / 自定义 Agent、图像或视频模型 | 当前 Agent |
 | 输出语言 | 跟随用户；目标执行者明显更适合英文时用英文（如 Midjourney、Stable Diffusion） | 用户的语言 |
 
@@ -84,7 +85,7 @@ metadata:
 
 ### 5. 组装提示词
 
-1. 选模板（按需分段加载，省上下文）：编码、性能优化、前端 UI 改版、架构设计 / PRD、构建 Agent / 工作流、数据采集 / 批处理、代码审查读 [references/templates-coding.md](references/templates-coding.md)，其他类型读 [references/templates-general.md](references/templates-general.md)；都不合适时用其中的通用模板。两份模板文件顶部均有目录速查——支持分段读取时先定位对应 `## 标题` 只读命中的单套骨架，不必通读整份手册。**默认不读 [references/examples.md](references/examples.md)**，仅在复杂边界拿不准写法时按目录挑读其中 1 条对应示例。
+1. 选模板（按需分段加载，省上下文）：编码、测试补齐、性能优化、前端 UI 改版、架构设计 / PRD、构建 Agent / 工作流、数据采集 / 批处理、代码审查读 [references/templates-coding.md](references/templates-coding.md)，其他类型读 [references/templates-general.md](references/templates-general.md)；都不合适时用其中的通用模板。两份模板文件顶部均有目录速查——支持分段读取时先定位对应 `## 标题` 只读命中的单套骨架，不必通读整份手册。**默认不读 [references/examples.md](references/examples.md)**，仅在复杂边界拿不准写法时按目录挑读其中 1 条对应示例。
 2. 填写规则：
    - **目标**写成完成后可观察的结果（"完成后，用户可以……"），而不是动作（"优化……"）。
    - **背景**只放与任务相关的事实并注明来源；目标执行者看不到工作区时，把必要的代码片段、数据结构和约定直接写进去。
@@ -101,7 +102,7 @@ metadata:
 ### 6. 质量闸门（内部执行）
 
 1. 在内部按 [references/rubric.md](references/rubric.md) 的 8 个维度自查（每项 1–5 分）。任一项低于 4 分就修改后重检，最多 2 轮；仍未达标时，在交付的「检查提醒」里如实说明未解决的缺口，需要用户决定的问题先提问。
-2. 按 rubric 中的「检查清单」逐项核对：修复全部 `ERROR`；`WARN` 酌情处理（例如引用的用户原话里有模糊词可以保留）。
+2. 按 rubric 中的「检查清单」逐项核对（若当前环境可运行 Node.js，可将提示词传入本技能目录的 [scripts/lint-prompt.mjs](scripts/lint-prompt.mjs) 执行确定性检查；图像视频等非结构化提示词加 `--unstructured`）：修复全部 `ERROR`；`WARN` 酌情处理（例如引用的用户原话里有模糊词可以保留）。
 3. **不向用户展示虚高的自评总分**（仅在 `优化` 模式诊断用户原稿时给出诊断评分）；全部通过时静默放行，只有存在未解决风险或未达标项时才在交付中明确提醒。
 
 ### 7. 交付

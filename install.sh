@@ -8,6 +8,20 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P) || exit 2
 SRC="$ROOT/skills/$SKILL"
 CONFIG_HOME=${XDG_CONFIG_HOME:-$HOME/.config}
 CLAUDE_HOME=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
+CODEX_DIR=${CODEX_HOME:-$HOME/.codex}
+case $(uname -s 2>/dev/null) in
+  MINGW* | MSYS* | CYGWIN*)
+    if [ -n "${APPDATA:-}" ] && command -v cygpath >/dev/null 2>&1; then
+      APPDATA_DIR=$(cygpath -u "$APPDATA")
+    else
+      APPDATA_DIR=${APPDATA:-$HOME/AppData/Roaming}
+    fi
+    GOOSE_DIR="$APPDATA_DIR/Block/goose/config"
+    ;;
+  *)
+    GOOSE_DIR="$CONFIG_HOME/goose"
+    ;;
+esac
 PROFILE="$HOME/.prompt-architect/profile.md"
 
 usage() {
@@ -39,6 +53,8 @@ targets() {
   cat <<EOF
 universal|通用目录|-|$HOME/.agents/skills
 github-copilot|GitHub Copilot|=|$HOME/.copilot/skills
+codex|Codex|=|$CODEX_DIR/skills
+gemini-cli|Gemini CLI|=|$HOME/.gemini/skills
 claude-code|Claude Code|$CLAUDE_HOME|$CLAUDE_HOME/skills
 cursor|Cursor|=|$HOME/.cursor/skills
 windsurf|Windsurf|=|$HOME/.codeium/windsurf/skills
@@ -54,7 +70,7 @@ amp|Amp|=|$CONFIG_HOME/agents/skills
 roo|Roo Code|=|$HOME/.roo/skills
 augment|Augment|=|$HOME/.augment/skills
 continue|Continue|$HOME/.continue|$HOME/.continue/skills
-goose|Goose|=|$CONFIG_HOME/goose/skills
+goose|Goose|=|$GOOSE_DIR/skills
 junie|Junie|$HOME/.junie|$HOME/.junie/skills
 iflow-cli|iFlow CLI|$HOME/.iflow|$HOME/.iflow/skills
 EOF

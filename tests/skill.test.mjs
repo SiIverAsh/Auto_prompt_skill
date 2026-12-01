@@ -27,6 +27,8 @@ test('skill metadata meets the portable Agent Skills constraints', () => {
   assert.match(description, /系统提示词/);
   const version = /^  version:\s*"([^"]+)"$/m.exec(match[1])?.[1];
   assert.match(version || '', /^\d+\.\d+\.\d+$/);
+  assert.equal(/^license:\s*([^\r\n]+)$/m.exec(match[1])?.[1], 'MIT');
+  assert.ok(existsSync(join(root, 'LICENSE')), 'LICENSE file required');
   assert.match(read(join(root, 'README.md')), new RegExp(`\`v${version.replaceAll('.', '\\.')}\``));
   assert.match(read(join(root, 'README.en.md')), new RegExp(`\`v${version.replaceAll('.', '\\.')}\``));
   assert.match(match[2], /index\.md/);
@@ -52,10 +54,10 @@ test('template catalogs have synced section indexes, balanced fences and require
   const specs = [
     {
       file: 'templates-coding.md',
-      blockCount: 9,
+      blockCount: 10,
       unstructuredIndex: -1,
       requiredHeadings: [
-        '编码-新功能', '编码-修复', '编码-重构', '性能优化',
+        '编码-新功能', '编码-修复', '编码-重构', '测试补齐', '性能优化',
         '前端 UI / 交互改版', '架构设计 / 技术方案（PRD / RFC）',
         '构建 Agent / 智能体工作流', '数据采集 / 批处理流水线', '代码审查',
       ],

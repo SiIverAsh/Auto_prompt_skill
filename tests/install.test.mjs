@@ -25,7 +25,7 @@ function fixture(t, runner) {
   t.after(() => rmSync(home, { recursive: true, force: true }));
   const env = { ...process.env };
   for (const key of Object.keys(env)) {
-    if (/^(HOME|USERPROFILE|XDG_CONFIG_HOME|CLAUDE_CONFIG_DIR)$/i.test(key)) delete env[key];
+    if (/^(HOME|USERPROFILE|XDG_CONFIG_HOME|CLAUDE_CONFIG_DIR|CODEX_HOME|APPDATA)$/i.test(key)) delete env[key];
   }
   Object.assign(env, { HOME: home, USERPROFILE: home });
   const run = (options = {}, expected = 0, overrides = {}) => {
@@ -90,6 +90,47 @@ test('node: migrate an existing copied skill to a link and back', t => {
   assert.equal(readFileSync(join(dest('.agents'), 'SKILL.md'), 'utf8'),
     readFileSync(join(source, 'SKILL.md'), 'utf8'));
   assert.equal(readFileSync(profile, 'utf8'), 'preserve during migration');
+});
+
+test('install.mjs and install.sh define identical 22 target IDs, names, modes and paths', t => {
+  const { run } = fixture(t, 'node');
+  const listOut = run({ list: true });
+  const nodeRows = listOut.trim().split(/\r?\n/).slice(1, -2).map(line => {
+    const m = /^(\S+)\s+(always|shared|yes|no)\s+\S+\s+(\S+)\s\s(.+)$/.exec(line);
+    assert.ok(m, `unexpected --list line: ${line}`);
+    return {
+      id: m[1],
+      mode: m[2] === 'always' ? 'always' : m[2] === 'shared' ? 'shared' : 'dedicated',
+      dir: m[3].replaceAll('\\', '/'),
+      name: m[4],
+    };
+  });
+  assert.equal(nodeRows.length, 22);
+
+  const shText = readFileSync(join(root, 'install.sh'), 'utf8');
+  const block = /targets\(\)\s*\{\s*cat <<EOF\r?\n([\s\S]*?)\r?\nEOF\s*\}/.exec(shText)?.[1];
+  assert.ok(block, 'targets() heredoc not found in install.sh');
+  const expectedGoose = windows ? '~/AppData/Roaming/Block/goose/config/skills' : '~/.config/goose/skills';
+  const shRows = block.trim().split(/\r?\n/).map(line => {
+    const [id, name, detect, rawDir] = line.split('|');
+    const dir = rawDir
+      .replace('$HOME', '~')
+      .replace('$CONFIG_HOME', '~/.config')
+      .replace('$CLAUDE_HOME', '~/.claude')
+      .replace('$CODEX_DIR', '~/.codex')
+      .replace('$GOOSE_DIR/skills', expectedGoose);
+    return {
+      id,
+      mode: detect === '-' ? 'always' : detect === '=' ? 'shared' : 'dedicated',
+      dir,
+      name,
+    };
+  });
+  assert.deepEqual(nodeRows, shRows);
+  if (!windows) {
+    const { run: runBash } = fixture(t, 'bash');
+    assert.equal(runBash({ list: true }), listOut);
+  }
 });
 
 for (const runner of runners) {
@@ -193,20 +234,26 @@ for (const runner of runners) {
 
   test(`${runner}: default install removes this skill's copies from shared directories`, t => {
     const { home, run, dest } = fixture(t, runner);
-    run({ target: 'github-copilot,cursor' });
+    const customCodex = join(home, 'custom-codex');
+    const env = { CODEX_HOME: customCodex };
+    run({ target: 'github-copilot,cursor,codex,gemini-cli' }, 0, env);
+    assert.ok(existsSync(join(customCodex, 'skills', 'prompt-architect', 'SKILL.md')));
+    assert.ok(existsSync(join(dest('.gemini'), 'SKILL.md')));
     const foreign = join(home, '.config', 'opencode', 'skills', 'prompt-architect');
     mkdirSync(foreign, { recursive: true });
     writeFileSync(join(foreign, 'keep.txt'), 'foreign');
     mkdirSync(dest('.agents'), { recursive: true });
-    run({}, 1);
+    run({}, 1, env);
     assert.ok(existsSync(join(dest('.copilot'), 'SKILL.md')));
     rmSync(dest('.agents'), { recursive: true });
-    run({ 'dry-run': true });
+    run({ 'dry-run': true }, 0, env);
     assert.ok(existsSync(join(dest('.copilot'), 'SKILL.md')));
-    assert.match(run(), /移除重复 2 处/);
+    assert.match(run({}, 0, env), /移除重复 4 处/);
     assert.ok(existsSync(join(dest('.agents'), 'SKILL.md')));
     assert.equal(present(dest('.copilot')), false);
     assert.equal(present(dest('.cursor')), false);
+    assert.equal(present(join(customCodex, 'skills', 'prompt-architect')), false);
+    assert.equal(present(dest('.gemini')), false);
     assert.equal(readFileSync(join(foreign, 'keep.txt'), 'utf8'), 'foreign');
     run({ target: 'github-copilot' });
     run({ target: 'universal' });
